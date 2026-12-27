@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /tracking
+Disallow: /shipping
+Disallow: /documents
+
+Sitemap: https://oussamaauto.com/sitemap.xml

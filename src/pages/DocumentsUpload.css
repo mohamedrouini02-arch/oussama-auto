@@ -1,12 +1,11 @@
 .documents-page {
-    padding-top: 80px;
+    padding-top: 0;
 }
 
 /* Hero */
 .documents-hero {
     position: relative;
-    padding: var(--spacing-20) 0;
-    text-align: center;
+    padding: var(--spacing-10) 0;
 }
 
 .documents-hero-bg {
@@ -85,7 +84,7 @@
 }
 
 .doc-type-btn.active {
-    background: rgba(230, 126, 34, 0.1);
+    background: rgba(255, 95, 15, 0.1);
     border-color: var(--primary);
     color: var(--primary);
 }
@@ -116,7 +115,7 @@
 .upload-dropzone:hover {
     border-color: var(--primary);
     color: var(--primary);
-    background: rgba(230, 126, 34, 0.05);
+    background: rgba(255, 95, 15, 0.05);
 }
 
 .upload-dropzone small {
@@ -145,8 +144,8 @@
 }
 
 .uploaded-doc-item.success {
-    border-color: rgba(46, 204, 113, 0.3);
-    background: rgba(46, 204, 113, 0.05);
+    border-color: rgba(18, 115, 63, 0.3);
+    background: rgba(18, 115, 63, 0.05);
 }
 
 .uploaded-doc-item.error {
@@ -186,7 +185,7 @@
 }
 
 .status-error {
-    color: #ef4444;
+    color: var(--red);
 }
 
 .remove-doc {
@@ -196,7 +195,7 @@
 }
 
 .remove-doc:hover {
-    color: #ef4444;
+    color: var(--red);
 }
 
 /* Instructions */
@@ -242,4 +241,7 @@
         width: 100%;
         justify-content: center;
     }
+}
+.documents-hero .section-tag {
+    display: none;
 }

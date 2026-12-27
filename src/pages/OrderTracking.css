@@ -1,12 +1,11 @@
 .tracking-page {
-    padding-top: 80px;
+    padding-top: 0;
 }
 
 /* Hero */
 .tracking-hero {
     position: relative;
-    padding: var(--spacing-20) 0;
-    text-align: center;
+    padding: var(--spacing-10) 0;
 }
 
 .tracking-hero-bg {
@@ -83,7 +82,7 @@
     padding: var(--spacing-4);
     margin-top: var(--spacing-4);
     background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
+    color: var(--red);
     border-radius: var(--radius-lg);
     max-width: 700px;
     margin-left: auto;
@@ -189,7 +188,7 @@
 }
 
 .timeline-item.current .timeline-marker {
-    box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.3);
+    box-shadow: 0 0 0 4px rgba(255, 95, 15, 0.3);
     animation: pulse 2s infinite;
 }
 
@@ -294,4 +293,7 @@
         flex-direction: column;
         text-align: center;
     }
+}
+.tracking-hero .section-tag {
+    display: none;
 }

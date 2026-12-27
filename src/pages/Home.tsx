@@ -1,919 +1,142 @@
-import emailjs from '@emailjs/browser'
-import {
-    ArrowLeft, ArrowRight,
-    Car,
-    CheckCircle,
-    DollarSign,
-    Factory,
-    FileCheck,
-    Headphones,
-    Home as HomeIcon,
-    Mail, MapPin,
-    Package,
-    Phone,
-    Shield,
-    Ship
-} from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { FacebookIcon, TelegramIcon, TikTokIcon, WhatsAppIcon } from '../components/BrandIcons'
+import Journey from '../components/Journey'
+import LoadState from '../components/LoadState'
+import ModelCard from '../components/ModelCard'
+import OrderForm from '../components/OrderForm'
+import StockCard from '../components/StockCard'
 import { useLanguage } from '../context/LanguageContext'
-import { CarData, formatPrice } from '../data/cars'
-import { fetchPopularCars, fetchContent, getImageUrl } from '../data/api'
-import { budgetRanges, carBrands, carModelsByBrand, wilayas } from '../data/wilayas'
-import { generateReferenceNumber, supabase } from '../lib/supabase'
-import './Home.css'
+import { useContent, useModels, useStock } from '../data/api'
+import { BUDGET_BANDS, inBand } from '../lib/budget'
+import { usePageMeta } from '../lib/hooks'
+import { SOCIAL } from '../lib/site'
 
-// EmailJS configuration
-const EMAILJS_SERVICE_ID = 'service_d87hn7i'
-const EMAILJS_TEMPLATE_ID = 'template_iftksee'
-const EMAILJS_PUBLIC_KEY = 'v00jNbJkzIBI1HQyE'
+const LATEST_COUNT = 8
+const SOLD_COUNT = 4
+const MODELS_COUNT = 6
 
 export default function Home() {
-    const { isRTL, language } = useLanguage()
-    const [popularCars, setPopularCars] = useState<CarData[]>([])
-    const [heroContent, setHeroContent] = useState<Record<string, string> | null>(null)
+    const { tx } = useLanguage()
+    const stock = useStock()
+    const models = useModels()
+    const hero = useContent().data?.hero
+    usePageMeta('', tx('سيارات كورية بصور وفيديوهات حقيقية وأسعار واضحة، مع الشحن والجمارك والتوصيل إلى ولايتك.', 'Voitures coréennes avec photos et vidéos réelles, prix affichés, transport, dédouanement et livraison dans votre wilaya.'))
 
-    useEffect(() => {
-        fetchPopularCars().then(setPopularCars)
-        fetchContent('hero').then(setHeroContent)
-    }, [])
+    const available = stock.data?.filter(car => car.status === 'available') ?? []
+    const sold = stock.data?.filter(car => car.status === 'sold' && car.photos.length > 0).slice(0, SOLD_COUNT) ?? []
+    const popular = models.data?.filter(car => car.isPopular).slice(0, MODELS_COUNT) ?? []
 
-    const [formData, setFormData] = useState({
-        fullName: '',
-        phone: '',
-        email: '',
-        wilaya: '',
-        carBrand: '',
-        carModel: '',
-        budget: '',
-        customBudget: '',
-        notes: ''
-    })
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const [submitSuccess, setSubmitSuccess] = useState(false)
-    const [referenceNumber, setReferenceNumber] = useState('')
-
-    // Translations object for Home page
-    const text = {
-        ar: {
-            heroBadge: '🚗 الوكيل الأول في الجزائر',
-            heroTitle1: 'استورد سيارتك الجديدة أو المستعملة مباشرة من',
-            heroTitle2: 'كوريا والصين',
-            heroSubtitle: 'خبرة واسعة في استيراد السيارات الكورية والصينية بأفضل الأسعار مع ضمان الجودة والدعم الكامل من الشراء حتى التسليم',
-            startOrder: 'ابدأ طلبك الآن',
-            browseCars: 'تصفح السيارات',
-            guarantee100: 'ضمان 100%',
-            save40: 'وفر 40%',
-            bestPrices: 'أفضل الأسعار',
-            bestPricesDesc: 'وفر حتى 40% مقارنة بالوكلاء المحليين',
-            qualityGuarantee: 'ضمان الجودة',
-            qualityGuaranteeDesc: 'فحص شامل لكل سيارة قبل الشراء',
-            fullSupport: 'دعم كامل',
-            fullSupportDesc: 'نرافقك من الاختيار حتى التسليم',
-            carsImported: 'سيارة تم استيرادها',
-            customerSatisfaction: 'رضا العملاء',
-            yearsExperience: 'سنوات خبرة',
-            stepsTag: 'الخطوات',
-            howToOrder: 'كيف تطلب سيارتك؟',
-            simpleProcess: 'عملية بسيطة وشفافة من البداية للنهاية',
-            chooseCar: 'اختر السيارة',
-            chooseCarDesc: 'تصفح مجموعتنا الواسعة من السيارات الكورية والصينية واختر ما يناسبك',
-            contactUs: 'تواصل معنا',
-            contactUsDesc: 'أرسل لنا تفاصيل السيارة المطلوبة وسنقدم لك عرض سعر',
-            weHandleEverything: 'نحن نهتم بكل شيء',
-            weHandleEverythingDesc: 'نتولى عملية الشراء، الشحن، الجمارك والتوصيل',
-            sendOrder: 'أرسل طلبك الآن',
-            formSubtitle: 'املأ النموذج وسنتواصل معك خلال 24 ساعة',
-            fullName: 'الاسم الكامل',
-            fullNamePlaceholder: 'أدخل اسمك الكامل',
-            phone: 'رقم الهاتف',
-            phonePlaceholder: '0555 XX XX XX',
-            email: 'البريد الإلكتروني',
-            wilaya: 'الولاية',
-            selectWilaya: 'اختر الولاية',
-            brand: 'العلامة التجارية',
-            selectBrand: 'اختر العلامة',
-            model: 'الموديل',
-            selectModel: 'اختر الموديل',
-            selectBrandFirst: 'اختر العلامة أولاً',
-            budget: 'الميزانية',
-            selectBudget: 'اختر الميزانية',
-            customBudget: 'الميزانية المخصصة',
-            customBudgetPlaceholder: 'مثال: 8,500,000 دج',
-            notes: 'ملاحظات إضافية',
-            notesPlaceholder: 'أي متطلبات أو ملاحظات خاصة...',
-            sending: 'جاري الإرسال...',
-            sendRequest: 'إرسال الطلب',
-            orderSuccess: 'تم استلام طلبك بنجاح!',
-            yourReference: 'رقم المرجع الخاص بك:',
-            keepReference: 'احتفظ بهذا الرقم لتتبع طلبك. سنتواصل معك قريباً.',
-            newOrder: 'إرسال طلب جديد',
-            guarantees: '🔒 ضماناتنا',
-            guarantee1: 'تقرير فحص كامل لكل سيارة',
-            guarantee2: 'أسعار شفافة بدون رسوم مخفية',
-            guarantee3: 'تتبع الشحنة لحظة بلحظة',
-            guarantee4: 'دعم فني بعد الشراء',
-            contactDirect: 'تواصل معنا مباشرة',
-            callUs: 'اتصل بنا',
-            whatsapp: 'واتساب',
-            messageNow: 'راسلنا الآن',
-            emailLabel: 'البريد الإلكتروني',
-            location: 'الموقع',
-            locationValue: 'الميلية، جيجل، الجزائر',
-            carsTag: 'السيارات',
-            mostRequested: 'السيارات الأكثر طلباً',
-            discoverCars: 'اكتشف تشكيلتنا من أفضل السيارات الكورية والصينية',
-            seats: 'مقاعد',
-            priceRange: 'نطاق السعر',
-            viewDetails: 'عرض التفاصيل',
-            notFoundCar: 'لم تجد السيارة التي تبحث عنها؟',
-            browseAllCars: 'تصفح كل السيارات',
-            featuresTag: 'المميزات',
-            whyKorean: 'لماذا تستورد معنا؟',
-            whyKoreanDesc: 'أسباب تجعل الاستيراد من كوريا والصين الخيار الأفضل',
-            carsAvailable: 'سيارة متاحة',
-            avgSavings: 'متوسط التوفير',
-            comparison: 'مقارنة: نحن vs الوكلاء التقليديين',
-            withUs: 'معنا',
-            traditionalDealers: 'الوكلاء التقليديين',
-            us1: 'سعر المصنع + عمولة شفافة',
-            them1: 'هامش ربح كبير مخفي',
-            us2: 'تقرير فحص كامل للسيارة',
-            them2: 'لا ضمان على الحالة',
-            us3: 'تتبع الشحنة لحظة بلحظة',
-            them3: 'لا شفافية في العملية',
-            us4: 'خيارات واسعة من السيارات',
-            them4: 'مخزون محدود',
-            us5: 'دعم فني بعد الشراء',
-            them5: 'بيع فقط بدون دعم',
-            followTiktok: 'تابعنا على تيك توك',
-            tiktokDesc: 'شاهد آخر السيارات والعروض على حسابنا',
-            shippingTag: 'الشحن',
-            carJourney: 'رحلة سيارتك من كوريا أو الصين إلى بيتك',
-            shippingDesc: 'عملية شفافة وآمنة من البداية للنهاية',
-            factory: 'المصنع في كوريا أو الصين',
-            factoryDesc: 'اختيار وشراء السيارة من المصدر',
-            shipping: 'الشحن البحري',
-            shippingDescDetail: 'نقل آمن عبر البحر (25-35 يوم)',
-            arrival: 'الوصول للميناء',
-            arrivalDesc: 'وصول السيارة لميناء الجزائر',
-            customs: 'الجمارك',
-            customsDesc: 'إجراءات التخليص الجمركي',
-            delivery: 'التسليم للمنزل',
-            deliveryDesc: 'توصيل السيارة لباب منزلك',
-            haveOrder: 'هل لديك طلب قيد الشحن؟',
-            trackOrder: 'تتبع طلبك الآن',
-            currency: 'دج',
-            errorSubmit: 'حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.'
-        },
-        fr: {
-            heroBadge: '🚗 Premier importateur en Algérie',
-            heroTitle1: 'Importez votre voiture neuve ou d\'occasion directement de',
-            heroTitle2: 'Corée et Chine',
-            heroSubtitle: 'Une grande expérience dans l\'importation de voitures coréennes et chinoises aux meilleurs prix avec garantie de qualité et support complet de l\'achat à la livraison',
-            startOrder: 'Commencez votre commande',
-            browseCars: 'Parcourir les voitures',
-            guarantee100: 'Garantie 100%',
-            save40: 'Économisez 40%',
-            bestPrices: 'Meilleurs prix',
-            bestPricesDesc: 'Économisez jusqu\'à 40% par rapport aux concessionnaires',
-            qualityGuarantee: 'Qualité garantie',
-            qualityGuaranteeDesc: 'Inspection complète de chaque voiture avant achat',
-            fullSupport: 'Support complet',
-            fullSupportDesc: 'Nous vous accompagnons du choix à la livraison',
-            carsImported: 'voitures importées',
-            customerSatisfaction: 'satisfaction client',
-            yearsExperience: 'ans d\'expérience',
-            stepsTag: 'Étapes',
-            howToOrder: 'Comment commander votre voiture?',
-            simpleProcess: 'Un processus simple et transparent du début à la fin',
-            chooseCar: 'Choisissez la voiture',
-            chooseCarDesc: 'Parcourez notre large collection de voitures coréennes et chinoises et choisissez celle qui vous convient',
-            contactUs: 'Contactez-nous',
-            contactUsDesc: 'Envoyez-nous les détails de la voiture souhaitée et nous vous fournirons un devis',
-            weHandleEverything: 'Nous gérons tout',
-            weHandleEverythingDesc: 'Nous nous occupons de l\'achat, l\'expédition, le dédouanement et la livraison',
-            sendOrder: 'Envoyez votre commande',
-            formSubtitle: 'Remplissez le formulaire et nous vous contacterons sous 24h',
-            fullName: 'Nom complet',
-            fullNamePlaceholder: 'Entrez votre nom complet',
-            phone: 'Téléphone',
-            phonePlaceholder: '0555 XX XX XX',
-            email: 'Email',
-            wilaya: 'Wilaya',
-            selectWilaya: 'Sélectionnez la wilaya',
-            brand: 'Marque',
-            selectBrand: 'Sélectionnez la marque',
-            model: 'Modèle',
-            selectModel: 'Sélectionnez le modèle',
-            selectBrandFirst: 'Sélectionnez d\'abord la marque',
-            budget: 'Budget',
-            selectBudget: 'Sélectionnez le budget',
-            customBudget: 'Budget personnalisé',
-            customBudgetPlaceholder: 'Ex: 8,500,000 DZD',
-            notes: 'Notes supplémentaires',
-            notesPlaceholder: 'Toute exigence ou note particulière...',
-            sending: 'Envoi en cours...',
-            sendRequest: 'Envoyer la commande',
-            orderSuccess: 'Commande reçue avec succès!',
-            yourReference: 'Votre numéro de référence:',
-            keepReference: 'Gardez ce numéro pour suivre votre commande. Nous vous contacterons bientôt.',
-            newOrder: 'Nouvelle commande',
-            guarantees: '🔒 Nos garanties',
-            guarantee1: 'Rapport d\'inspection complet pour chaque voiture',
-            guarantee2: 'Prix transparents sans frais cachés',
-            guarantee3: 'Suivi de l\'expédition en temps réel',
-            guarantee4: 'Support technique après achat',
-            contactDirect: 'Contactez-nous directement',
-            callUs: 'Appelez-nous',
-            whatsapp: 'WhatsApp',
-            messageNow: 'Écrivez-nous',
-            emailLabel: 'Email',
-            location: 'Adresse',
-            locationValue: 'El Milia, Jijel, Algérie',
-            carsTag: 'Voitures',
-            mostRequested: 'Voitures les plus demandées',
-            discoverCars: 'Découvrez notre sélection des meilleures voitures coréennes et chinoises',
-            seats: 'places',
-            priceRange: 'Fourchette de prix',
-            viewDetails: 'Voir détails',
-            notFoundCar: 'Vous n\'avez pas trouvé la voiture que vous cherchez?',
-            browseAllCars: 'Voir toutes les voitures',
-            featuresTag: 'Avantages',
-            whyKorean: 'Pourquoi importer avec nous?',
-            whyKoreanDesc: 'Les raisons qui font de la Corée et la Chine le meilleur choix',
-            carsAvailable: 'voitures disponibles',
-            avgSavings: 'économie moyenne',
-            comparison: 'Comparaison: Nous vs Concessionnaires traditionnels',
-            withUs: 'Avec nous',
-            traditionalDealers: 'Concessionnaires',
-            us1: 'Prix usine + commission transparente',
-            them1: 'Grande marge bénéficiaire cachée',
-            us2: 'Rapport d\'inspection complet',
-            them2: 'Aucune garantie sur l\'état',
-            us3: 'Suivi de l\'expédition en temps réel',
-            them3: 'Aucune transparence',
-            us4: 'Large choix de voitures',
-            them4: 'Stock limité',
-            us5: 'Support technique après achat',
-            them5: 'Vente uniquement, sans support',
-            followTiktok: 'Suivez-nous sur TikTok',
-            tiktokDesc: 'Découvrez les dernières voitures et offres sur notre compte',
-            shippingTag: 'Expédition',
-            carJourney: 'Le voyage de votre voiture de Corée ou Chine à chez vous',
-            shippingDesc: 'Un processus transparent et sûr du début à la fin',
-            factory: 'Usine en Corée ou Chine',
-            factoryDesc: 'Sélection et achat de la voiture à la source',
-            shipping: 'Transport maritime',
-            shippingDescDetail: 'Transport sécurisé par mer (25-35 jours)',
-            arrival: 'Arrivée au port',
-            arrivalDesc: 'Arrivée de la voiture au port d\'Algérie',
-            customs: 'Douane',
-            customsDesc: 'Procédures de dédouanement',
-            delivery: 'Livraison à domicile',
-            deliveryDesc: 'Livraison de la voiture à votre porte',
-            haveOrder: 'Avez-vous une commande en cours d\'expédition?',
-            trackOrder: 'Suivez votre commande',
-            currency: 'DZD',
-            errorSubmit: 'Une erreur est survenue. Veuillez réessayer.'
-        }
-    }
-
-    const heroContentLocale = heroContent ? {
-        heroBadge: language === 'ar' ? heroContent.badge_ar : heroContent.badge_fr,
-        heroTitle1: language === 'ar' ? heroContent.title1_ar : heroContent.title1_fr,
-        heroTitle2: language === 'ar' ? heroContent.title2_ar : heroContent.title2_fr,
-        heroSubtitle: language === 'ar' ? heroContent.subtitle_ar : heroContent.subtitle_fr,
-    } : {}
-
-    const tx = { ...text[language], ...heroContentLocale }
-    const ArrowIcon = isRTL ? ArrowLeft : ArrowRight
-
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target
-        if (name === 'carBrand') {
-            setFormData(prev => ({ ...prev, [name]: value, carModel: '' }))
-        } else {
-            setFormData(prev => ({ ...prev, [name]: value }))
-        }
-    }
-
-    const getAvailableModels = () => {
-        const brandKey = carBrands.find(b => b.label === formData.carBrand)?.value || ''
-        return carModelsByBrand[brandKey] || []
-    }
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsSubmitting(true)
-
-        try {
-            const refNumber = generateReferenceNumber()
-
-            const { error } = await supabase.from('orders').insert({
-                reference_number: refNumber,
-                customer_name: formData.fullName,
-                customer_phone: formData.phone,
-                customer_email: formData.email || null,
-                customer_wilaya: formData.wilaya,
-                car_brand: formData.carBrand,
-                car_model: formData.carModel,
-                car_budget: formData.budget,
-                car_custom_budget: formData.customBudget || null,
-                notes: formData.notes || null,
-                status: 'pending'
-            })
-
-            if (error) throw error
-
-            try {
-                await emailjs.send(
-                    EMAILJS_SERVICE_ID,
-                    EMAILJS_TEMPLATE_ID,
-                    {
-                        reference: refNumber,
-                        from_name: formData.fullName,
-                        phone: formData.phone,
-                        customer_email: formData.email || 'غير محدد',
-                        wilaya: formData.wilaya,
-                        car_brand: formData.carBrand,
-                        car_model: formData.carModel,
-                        budget: formData.budget === 'أخرى (حدد الميزانية)'
-                            ? `ميزانية مخصصة: ${formData.customBudget}`
-                            : formData.budget,
-                        notes: formData.notes || 'لا توجد ملاحظات'
-                    },
-                    EMAILJS_PUBLIC_KEY
-                )
-            } catch (emailError) {
-                console.error('Email notification failed:', emailError)
-            }
-
-            setReferenceNumber(refNumber)
-            setSubmitSuccess(true)
-            setFormData({
-                fullName: '', phone: '', email: '', wilaya: '',
-                carBrand: '', carModel: '', budget: '', customBudget: '', notes: ''
-            })
-        } catch (error) {
-            console.error('Error submitting order:', error)
-            alert(tx.errorSubmit)
-        } finally {
-            setIsSubmitting(false)
-        }
-    }
-
-    const stats = [
-        { number: '500+', label: tx.carsImported },
-        { number: '98%', label: tx.customerSatisfaction },
-        { number: '2', label: tx.yearsExperience }
-    ]
-
-    const benefits = [
-        { icon: DollarSign, title: tx.bestPrices, desc: tx.bestPricesDesc },
-        { icon: Shield, title: tx.qualityGuarantee, desc: tx.qualityGuaranteeDesc },
-        { icon: Headphones, title: tx.fullSupport, desc: tx.fullSupportDesc }
-    ]
-
-    const processSteps = [
-        { step: 1, title: tx.chooseCar, desc: tx.chooseCarDesc, icon: Car },
-        { step: 2, title: tx.contactUs, desc: tx.contactUsDesc, icon: Phone },
-        { step: 3, title: tx.weHandleEverything, desc: tx.weHandleEverythingDesc, icon: CheckCircle }
-    ]
-
-    const timelineSteps = [
-        { icon: Factory, title: tx.factory, desc: tx.factoryDesc },
-        { icon: Ship, title: tx.shipping, desc: tx.shippingDescDetail },
-        { icon: Package, title: tx.arrival, desc: tx.arrivalDesc },
-        { icon: FileCheck, title: tx.customs, desc: tx.customsDesc },
-        { icon: HomeIcon, title: tx.delivery, desc: tx.deliveryDesc }
-    ]
-
-    const advantages = [
-        { us: tx.us1, them: tx.them1 },
-        { us: tx.us2, them: tx.them2 },
-        { us: tx.us3, them: tx.them3 },
-        { us: tx.us4, them: tx.them4 },
-        { us: tx.us5, them: tx.them5 }
+    const social = [
+        { href: SOCIAL.tiktok, label: 'TikTok', Icon: TikTokIcon },
+        { href: SOCIAL.facebook, label: 'Facebook', Icon: FacebookIcon },
+        { href: SOCIAL.whatsappGroup, label: tx('مجموعة واتساب', 'Groupe WhatsApp'), Icon: WhatsAppIcon },
+        { href: SOCIAL.telegram, label: 'Telegram', Icon: TelegramIcon },
     ]
 
     return (
-        <div className={`home ${!isRTL ? 'home-ltr' : ''}`}>
-            {/* Hero Section */}
+        <>
             <section className="hero">
-                <div className="hero-bg">
-                    <div className="hero-overlay"></div>
-                    <div className="hero-pattern"></div>
-                </div>
-
-                <div className="hero-content container">
+                <div className="container hero-grid">
                     <div className="hero-text">
-                        <div className="hero-badge animate-fadeInDown">
-                            <span>{tx.heroBadge}</span>
-                        </div>
-
-                        <h1 className="hero-title animate-fadeInUp">
-                            {tx.heroTitle1}{' '}
-                            <span className="text-gradient">{tx.heroTitle2}</span>
+                        <h1>
+                            {tx(hero?.title1_ar, hero?.title1_fr) || tx('استورد سيارتك الجديدة أو المستعملة مباشرة من', "Importez votre voiture neuve ou d'occasion directement de")}{' '}
+                            <em>{tx(hero?.title2_ar, hero?.title2_fr) || tx('كوريا والصين', 'Corée et Chine')}</em>
                         </h1>
-
-                        <p className="hero-subtitle animate-fadeInUp stagger-2">
-                            {tx.heroSubtitle}
-                        </p>
-
-                        <div className="hero-benefits animate-fadeInUp stagger-3">
-                            {benefits.map((benefit, index) => (
-                                <div key={index} className="hero-benefit">
-                                    <div className="benefit-icon">
-                                        <benefit.icon size={24} />
-                                    </div>
-                                    <div>
-                                        <h4>{benefit.title}</h4>
-                                        <p>{benefit.desc}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="hero-stats animate-fadeInUp stagger-4">
-                            {stats.map((stat, index) => (
-                                <div key={index} className="hero-stat">
-                                    <span className="stat-number">{stat.number}</span>
-                                    <span className="stat-label">{stat.label}</span>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="hero-actions animate-fadeInUp stagger-5">
-                            <a href="#order-form" className="btn btn-primary btn-lg">
-                                {tx.startOrder}
-                                <ArrowIcon size={20} />
-                            </a>
-                            <Link
-                                to="/inventory"
-                                className="btn btn-lg"
-                                style={{
-                                    background: 'linear-gradient(135deg, #10b981, #059669)',
-                                    color: '#fff',
-                                    border: 'none',
-                                    boxShadow: '0 8px 20px rgba(16, 185, 129, 0.4)'
-                                }}
-                            >
-                                <span>{language === 'ar' ? '🟢 السيارات المتوفرة' : '🟢 Stock Disponible'}</span>
+                        <p>{tx(hero?.subtitle_ar, hero?.subtitle_fr) || tx('نختار السيارة ونفحصها ونشحنها ونخلصها جمركياً، ثم نوصلها إلى ولايتك.', 'Nous choisissons, inspectons, expédions et dédouanons la voiture, puis nous la livrons dans votre wilaya.')}</p>
+                        <div className="actions">
+                            <Link to="/inventory" className="btn btn-primary btn-lg">
+                                {available.length > 0
+                                    ? tx(`شاهد السيارات المتوفرة (${available.length})`, `Voir les ${available.length} voitures disponibles`)
+                                    : tx('شاهد السيارات المتوفرة', 'Voir les voitures disponibles')}
                             </Link>
-                            <Link to="/cars" className="btn btn-secondary btn-lg">
-                                {tx.browseCars}
-                            </Link>
+                            <a href="#order-form" className="btn btn-on-dark btn-lg">{tx('اطلب سيارة', 'Commander une voiture')}</a>
                         </div>
                     </div>
-
-                    {/* Floating Badges */}
-                    <div className="hero-floating">
-                        <div className="floating-badge badge-1 animate-float">
-                            <Shield size={24} />
-                            <span>{tx.guarantee100}</span>
-                        </div>
-                        <div className="floating-badge badge-2 animate-float" style={{ animationDelay: '0.5s' }}>
-                            <DollarSign size={24} />
-                            <span>{tx.save40}</span>
-                        </div>
-                    </div>
+                    <img className="hero-photo" src="/photos/tucson-front.webp" width="960" height="1280" alt={tx('هيونداي توسان في موقف سيارات بكوريا، بلوحة أوسامة أوتو', 'Hyundai Tucson dans un parking en Corée, avec la plaque Oussama Auto')} {...{ fetchpriority: 'high' }} />
                 </div>
-
-                <div className="blob blob-primary" style={{ top: '10%', right: '-10%', width: '400px', height: '400px' }}></div>
-                <div className="blob blob-secondary" style={{ bottom: '10%', left: '-5%', width: '300px', height: '300px' }}></div>
             </section>
 
-            {/* Order Process Section */}
-            <section id="order-form" className="order-section section">
-                <div className="container">
-                    <div className="section-header">
-                        <span className="section-tag">{tx.stepsTag}</span>
-                        <h2>{tx.howToOrder}</h2>
-                        <p>{tx.simpleProcess}</p>
-                    </div>
+            <section className="container budget" aria-labelledby="budget-title">
+                <h2 id="budget-title">{tx('كم ميزانيتك؟', 'Quel est votre budget ?')}</h2>
+                <ul>
+                    {BUDGET_BANDS.map(band => {
+                        const count = available.filter(car => inBand(car.price, band)).length
+                        return (
+                            <li key={band.id}>
+                                <Link to={count > 0 || !stock.data ? `/inventory?budget=${band.id}` : `/cars?budget=${band.id}`}>
+                                    <strong>{tx(band.ar, band.fr)}</strong>
+                                    <span>
+                                        {!stock.data ? '\u00A0' : count > 0 ? tx(`متوفرة الآن: ${count}`, `${count} disponible${count > 1 ? 's' : ''}`) : tx('متوفرة بالطلب', 'Sur commande')}
+                                    </span>
+                                </Link>
+                            </li>
+                        )
+                    })}
+                </ul>
+            </section>
 
-                    <div className="process-steps">
-                        {processSteps.map((step, index) => (
-                            <div key={index} className="process-step animate-fadeInUp" style={{ animationDelay: `${index * 0.2}s` }}>
-                                <div className="step-number">{step.step}</div>
-                                <div className="step-icon">
-                                    <step.icon size={32} />
-                                </div>
-                                <h3>{step.title}</h3>
-                                <p>{step.desc}</p>
-                                {index < processSteps.length - 1 && <div className="step-connector"></div>}
-                            </div>
+            <section className="container section">
+                <div className="section-head">
+                    <h2>{tx('آخر السيارات التي وصلت', 'Dernières voitures arrivées')}</h2>
+                    <Link to="/inventory">{tx('كل السيارات المتوفرة', 'Toutes les voitures disponibles')}</Link>
+                </div>
+                <LoadState resource={stock}>
+                    {() => <div className="card-grid">{available.slice(0, LATEST_COUNT).map(car => <StockCard key={car.id} car={car} />)}</div>}
+                </LoadState>
+            </section>
+
+            <section className="section band-dark">
+                <div className="container">
+                    <h2>{tx('من كوريا إلى باب بيتك في 35 إلى 50 يوماً', 'De la Corée à chez vous en 35 à 50 jours')}</h2>
+                    <Journey />
+                    <Link to="/process" className="btn btn-on-dark">{tx('تفاصيل كل مرحلة والوثائق المطلوبة', 'Chaque étape et les documents à préparer')}</Link>
+                </div>
+            </section>
+
+            {popular.length > 0 && (
+                <section className="container section">
+                    <div className="section-head">
+                        <h2>{tx('لم تجد سيارتك؟ نبحث عنها لك', "Pas trouvé ? Nous la cherchons pour vous")}</h2>
+                        <Link to="/cars">{tx('كل الموديلات والأسعار', 'Tous les modèles et prix')}</Link>
+                    </div>
+                    <div className="model-grid">
+                        {popular.map(car => (
+                            <ModelCard key={car.id} car={car} inStock={available.filter(item => item.brand === car.brand && car.model.startsWith(item.model)).length} />
                         ))}
                     </div>
+                </section>
+            )}
 
-                    <div className="order-grid">
-                        {/* Order Form */}
-                        <div className="order-form-container">
-                            <div className="form-card card">
-                                <div className="form-header">
-                                    <h3>{tx.sendOrder}</h3>
-                                    <p>{tx.formSubtitle}</p>
-                                </div>
-
-                                {submitSuccess ? (
-                                    <div className="form-success">
-                                        <div className="success-icon">
-                                            <CheckCircle size={48} />
-                                        </div>
-                                        <h4>{tx.orderSuccess}</h4>
-                                        <p>{tx.yourReference}</p>
-                                        <div className="reference-number">{referenceNumber}</div>
-                                        <p className="success-note">{tx.keepReference}</p>
-                                        <button
-                                            className="btn btn-primary"
-                                            onClick={() => setSubmitSuccess(false)}
-                                        >
-                                            {tx.newOrder}
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <form onSubmit={handleSubmit} className="order-form">
-                                        <div className="form-row">
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.fullName} *</label>
-                                                <input
-                                                    type="text"
-                                                    name="fullName"
-                                                    value={formData.fullName}
-                                                    onChange={handleInputChange}
-                                                    className="form-input"
-                                                    placeholder={tx.fullNamePlaceholder}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.phone} *</label>
-                                                <input
-                                                    type="tel"
-                                                    name="phone"
-                                                    value={formData.phone}
-                                                    onChange={handleInputChange}
-                                                    className="form-input"
-                                                    placeholder={tx.phonePlaceholder}
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="form-row">
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.email}</label>
-                                                <input
-                                                    type="email"
-                                                    name="email"
-                                                    value={formData.email}
-                                                    onChange={handleInputChange}
-                                                    className="form-input"
-                                                    placeholder="example@email.com"
-                                                />
-                                            </div>
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.wilaya} *</label>
-                                                <select
-                                                    name="wilaya"
-                                                    value={formData.wilaya}
-                                                    onChange={handleInputChange}
-                                                    className="form-select"
-                                                    required
-                                                >
-                                                    <option value="">{tx.selectWilaya}</option>
-                                                    {wilayas.map(wilaya => (
-                                                        <option key={wilaya.code} value={wilaya.name}>
-                                                            {wilaya.code} - {wilaya.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div className="form-row">
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.brand} *</label>
-                                                <select
-                                                    name="carBrand"
-                                                    value={formData.carBrand}
-                                                    onChange={handleInputChange}
-                                                    className="form-select"
-                                                    required
-                                                >
-                                                    <option value="">{tx.selectBrand}</option>
-                                                    {carBrands.map(brand => (
-                                                        <option key={brand.value} value={brand.label}>
-                                                            {brand.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.model} *</label>
-                                                <select
-                                                    name="carModel"
-                                                    value={formData.carModel}
-                                                    onChange={handleInputChange}
-                                                    className="form-select"
-                                                    required
-                                                    disabled={!formData.carBrand}
-                                                >
-                                                    <option value="">{formData.carBrand ? tx.selectModel : tx.selectBrandFirst}</option>
-                                                    {getAvailableModels().map(model => (
-                                                        <option key={model.value} value={model.label}>
-                                                            {model.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div className="form-group">
-                                            <label className="form-label">{tx.budget} *</label>
-                                            <select
-                                                name="budget"
-                                                value={formData.budget}
-                                                onChange={handleInputChange}
-                                                className="form-select"
-                                                required
-                                            >
-                                                <option value="">{tx.selectBudget}</option>
-                                                {budgetRanges.map(range => (
-                                                    <option key={range.value} value={range.label}>
-                                                        {range.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
-
-                                        {formData.budget === 'أخرى (حدد الميزانية)' && (
-                                            <div className="form-group">
-                                                <label className="form-label">{tx.customBudget} *</label>
-                                                <input
-                                                    type="text"
-                                                    name="customBudget"
-                                                    value={formData.customBudget}
-                                                    onChange={handleInputChange}
-                                                    className="form-input"
-                                                    placeholder={tx.customBudgetPlaceholder}
-                                                    required
-                                                />
-                                            </div>
-                                        )}
-
-                                        <div className="form-group">
-                                            <label className="form-label">{tx.notes}</label>
-                                            <textarea
-                                                name="notes"
-                                                value={formData.notes}
-                                                onChange={handleInputChange}
-                                                className="form-textarea"
-                                                placeholder={tx.notesPlaceholder}
-                                                rows={3}
-                                            ></textarea>
-                                        </div>
-
-                                        <button
-                                            type="submit"
-                                            className="btn btn-primary btn-lg w-full"
-                                            disabled={isSubmitting}
-                                        >
-                                            {isSubmitting ? (
-                                                <>
-                                                    <span className="spinner" style={{ width: '20px', height: '20px' }}></span>
-                                                    {tx.sending}
-                                                </>
-                                            ) : (
-                                                <>
-                                                    {tx.sendRequest}
-                                                    <ArrowIcon size={20} />
-                                                </>
-                                            )}
-                                        </button>
-                                    </form>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Contact Info & Notes */}
-                        <div className="order-info">
-                            <div className="info-card card">
-                                <h4>{tx.guarantees}</h4>
-                                <ul className="guarantee-list">
-                                    <li>
-                                        <CheckCircle size={18} />
-                                        <span>{tx.guarantee1}</span>
-                                    </li>
-                                    <li>
-                                        <CheckCircle size={18} />
-                                        <span>{tx.guarantee2}</span>
-                                    </li>
-                                    <li>
-                                        <CheckCircle size={18} />
-                                        <span>{tx.guarantee3}</span>
-                                    </li>
-                                    <li>
-                                        <CheckCircle size={18} />
-                                        <span>{tx.guarantee4}</span>
-                                    </li>
-                                </ul>
-                            </div>
-
-                            <div className="contact-card card">
-                                <h4>{tx.contactDirect}</h4>
-                                <div className="contact-methods">
-                                    <a href="tel:+213782769427" className="contact-method">
-                                        <Phone size={20} />
-                                        <div>
-                                            <span>{tx.callUs}</span>
-                                            <strong>0782-76-94-27</strong>
-                                        </div>
-                                    </a>
-                                    <a href="https://wa.me/821068737079" target="_blank" rel="noopener noreferrer" className="contact-method whatsapp-method">
-                                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                                        </svg>
-                                        <div>
-                                            <span>{tx.whatsapp}</span>
-                                            <strong>{tx.messageNow}</strong>
-                                        </div>
-                                    </a>
-                                    <a href="mailto:info@oussamaauto.com" className="contact-method">
-                                        <Mail size={20} />
-                                        <div>
-                                            <span>{tx.emailLabel}</span>
-                                            <strong>info@oussamaauto.com</strong>
-                                        </div>
-                                    </a>
-                                    <a href="https://maps.app.goo.gl/Te7cmtU5iBoiRxAv6" target="_blank" rel="noopener noreferrer" className="contact-method">
-                                        <MapPin size={20} />
-                                        <div>
-                                            <span>{tx.location}</span>
-                                            <strong>{tx.locationValue}</strong>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
+            <section className="section band-light" id="order-form">
+                <div className="container order-layout">
+                    <div>
+                        <h2>{tx('اطلب سيارتك', 'Commandez votre voiture')}</h2>
+                        <p>{tx('املأ النموذج ونتصل بك خلال 24 ساعة بعرض سعر كامل.', 'Remplissez le formulaire, nous vous appelons sous 24 h avec un devis complet.')}</p>
+                        <ul className="plain-list">
+                            <li>{tx('عرض سعر شامل قبل أن تدفع أي شيء', 'Un devis complet avant tout paiement')}</li>
+                            <li>{tx('تقرير فحص بالصور والفيديو قبل الشراء', "Un rapport d'inspection avec photos et vidéos avant l'achat")}</li>
+                            <li>{tx('رقم مرجع لتتبع طلبك', 'Une référence pour suivre votre commande')}</li>
+                        </ul>
                     </div>
+                    <OrderForm />
                 </div>
             </section>
 
-            {/* Popular Cars Section */}
-            <section className="cars-section section section-dark">
-                <div className="container">
-                    <div className="section-header">
-                        <span className="section-tag">{tx.carsTag}</span>
-                        <h2>{tx.mostRequested}</h2>
-                        <p>{tx.discoverCars}</p>
-                    </div>
+            {sold.length > 0 && (
+                <section className="container section">
+                    <h2>{tx('بيعت مؤخراً', 'Vendues récemment')}</h2>
+                    <div className="card-grid">{sold.map(car => <StockCard key={car.id} car={car} />)}</div>
+                </section>
+            )}
 
-                    <div className="cars-grid">
-                        {popularCars.map((car, index) => (
-                            <div key={car.id} className="car-card animate-fadeInUp" style={{ animationDelay: `${index * 0.1}s` }}>
-                                <div className="car-image">
-                                    <img src={getImageUrl(car.image)} alt={`${isRTL ? car.brandAr : car.brandFr} ${isRTL ? car.modelAr : car.modelFr}`} />
-                                    <div className="car-badge">{car.year}</div>
-                                </div>
-                                <div className="car-content">
-                                    <div className="car-brand">{isRTL ? car.brandAr : car.brandFr}</div>
-                                    <h3 className="car-name">{isRTL ? car.modelAr : car.modelFr}</h3>
-                                    <p className="car-description">{isRTL ? car.description : car.descriptionFr}</p>
-                                    <div className="car-specs">
-                                        <span>{isRTL ? car.engine : car.engineFr}</span>
-                                        <span>{isRTL ? car.transmission : car.transmissionFr}</span>
-                                        <span>{car.seats} {tx.seats}</span>
-                                    </div>
-                                    <div className="car-footer">
-                                        <div className="car-price">
-                                            <span>{tx.priceRange}</span>
-                                            <strong>{formatPrice(car.priceMin)} - {formatPrice(car.priceMax)} {tx.currency}</strong>
-                                        </div>
-                                        <Link to={`/cars/${car.id}`} className="btn btn-outline btn-sm">
-                                            {tx.viewDetails}
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="cars-cta">
-                        <p>{tx.notFoundCar}</p>
-                        <div className="cta-buttons">
-                            <Link to="/cars" className="btn btn-primary">
-                                {tx.browseAllCars}
-                            </Link>
-                            <a href="https://wa.me/821068737079" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-                                {tx.contactUs}
-                            </a>
-                        </div>
-                    </div>
-                </div>
+            <section className="container section follow">
+                <h2>{tx('كل سيارة جديدة ننشرها هنا أولاً', "Chaque nouvelle voiture est d'abord publiée ici")}</h2>
+                <ul>
+                    {social.map(({ href, label, Icon }) => (
+                        <li key={href}><a href={href} target="_blank" rel="noopener noreferrer"><Icon size={24} /> {label}</a></li>
+                    ))}
+                </ul>
             </section>
-
-            {/* Why Korean Cars Section */}
-            <section className="why-section section">
-                <div className="container">
-                    <div className="section-header">
-                        <span className="section-tag">{tx.featuresTag}</span>
-                        <h2>{tx.whyKorean}</h2>
-                        <p>{tx.whyKoreanDesc}</p>
-                    </div>
-
-                    <div className="stats-grid">
-                        <div className="stat-card card-glass">
-                            <span className="stat-value">500+</span>
-                            <span className="stat-title">{tx.carsAvailable}</span>
-                        </div>
-                        <div className="stat-card card-glass">
-                            <span className="stat-value">40%</span>
-                            <span className="stat-title">{tx.avgSavings}</span>
-                        </div>
-                        <div className="stat-card card-glass">
-                            <span className="stat-value">98%</span>
-                            <span className="stat-title">{tx.customerSatisfaction}</span>
-                        </div>
-                        <div className="stat-card card-glass">
-                            <span className="stat-value">2</span>
-                            <span className="stat-title">{tx.yearsExperience}</span>
-                        </div>
-                    </div>
-
-                    <div className="comparison-section">
-                        <h3>{tx.comparison}</h3>
-                        <div className="comparison-table">
-                            <div className="comparison-header">
-                                <span>{tx.withUs}</span>
-                                <span>{tx.traditionalDealers}</span>
-                            </div>
-                            {advantages.map((item, index) => (
-                                <div key={index} className="comparison-row">
-                                    <div className="comparison-us">
-                                        <CheckCircle size={18} />
-                                        <span>{item.us}</span>
-                                    </div>
-                                    <div className="comparison-them">
-                                        <span>{item.them}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* TikTok Integration */}
-                    <div className="tiktok-section">
-                        <h3>{tx.followTiktok}</h3>
-                        <p>{tx.tiktokDesc}</p>
-                        <a
-                            href="https://www.tiktok.com/@oussama..auto"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn btn-primary"
-                        >
-                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-                            </svg>
-                            @oussama..auto
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            {/* Shipping Timeline Section */}
-            <section className="timeline-section section section-dark">
-                <div className="container">
-                    <div className="section-header">
-                        <span className="section-tag">{tx.shippingTag}</span>
-                        <h2>{tx.carJourney}</h2>
-                        <p>{tx.shippingDesc}</p>
-                    </div>
-
-                    <div className="timeline">
-                        {timelineSteps.map((step, index) => (
-                            <div key={index} className="timeline-step animate-fadeInUp" style={{ animationDelay: `${index * 0.15}s` }}>
-                                <div className="timeline-icon">
-                                    <step.icon size={28} />
-                                </div>
-                                <div className="timeline-content">
-                                    <h4>{step.title}</h4>
-                                    <p>{step.desc}</p>
-                                </div>
-                                {index < timelineSteps.length - 1 && <div className="timeline-connector"></div>}
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="timeline-cta">
-                        <p>{tx.haveOrder}</p>
-                        <Link to="/tracking" className="btn btn-primary">
-                            {tx.trackOrder}
-                        </Link>
-                    </div>
-                </div>
-            </section>
-        </div>
+        </>
     )
 }

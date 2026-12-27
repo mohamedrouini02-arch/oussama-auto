@@ -1,30 +1,23 @@
-import { MessageCircle } from 'lucide-react'
-import './WhatsAppButton.css'
+import { matchPath, useLocation } from 'react-router-dom'
+import { useLanguage } from '../context/LanguageContext'
+import { useContact } from '../lib/hooks'
+import { whatsappLink } from '../lib/site'
+import { WhatsAppIcon } from './BrandIcons'
 
-interface WhatsAppButtonProps {
-    phoneNumber?: string
-    message?: string
-}
+/** Pages with their own WhatsApp button or a form to finish */
+const HIDDEN_ON = ['/inventory/:id', '/cars/:id', '/order', '/contact', '/shipping-form', '/documents']
 
-export default function WhatsAppButton({
-    phoneNumber = '+821068737079',
-    message = 'مرحباً، أريد الاستفسار عن استيراد سيارة من كوريا أو الصين'
-}: WhatsAppButtonProps) {
-    const whatsappUrl = `https://wa.me/${phoneNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(message)}`
+export default function WhatsAppButton() {
+    const { tx } = useLanguage()
+    const { pathname } = useLocation()
+    const { whatsapp } = useContact()
 
+    if (HIDDEN_ON.some(path => matchPath(path, pathname))) return null
+
+    const message = tx('السلام عليكم، أريد الاستفسار عن استيراد سيارة.', "Bonjour, je souhaite me renseigner sur l'importation d'une voiture.")
     return (
-        <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="whatsapp-button"
-            aria-label="تواصل معنا عبر واتساب"
-        >
-            <div className="whatsapp-pulse"></div>
-            <div className="whatsapp-icon">
-                <MessageCircle size={28} />
-            </div>
-            <span className="whatsapp-tooltip">تواصل معنا</span>
+        <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className="whatsapp-float" aria-label={tx('راسلنا على واتساب', 'Écrivez-nous sur WhatsApp')}>
+            <WhatsAppIcon size={28} />
         </a>
     )
 }

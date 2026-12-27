@@ -1,12 +1,11 @@
 .shipping-page {
-    padding-top: 80px;
+    padding-top: 0;
 }
 
 /* Hero */
 .shipping-hero {
     position: relative;
-    padding: var(--spacing-20) 0;
-    text-align: center;
+    padding: var(--spacing-10) 0;
 }
 
 .shipping-hero-bg {
@@ -131,7 +130,7 @@
     justify-content: center;
     width: 100px;
     height: 100px;
-    background: rgba(46, 204, 113, 0.15);
+    background: rgba(18, 115, 63, 0.15);
     color: var(--accent);
     border-radius: 50%;
     margin-bottom: var(--spacing-6);
@@ -169,4 +168,7 @@
     .success-actions {
         flex-direction: column;
     }
+}
+.shipping-hero .section-tag {
+    display: none;
 }
