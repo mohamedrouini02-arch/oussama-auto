@@ -1,12 +1,12 @@
 import { useState, useRef } from 'react'
 import { Upload, FileText, CheckCircle, X, AlertCircle } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { fileProblem, safeExtension } from '../lib/uploads'
 import './DocumentsUpload.css'
 
 interface UploadedDoc {
     name: string
     type: string
-    url: string
     status: 'uploading' | 'success' | 'error'
 }
 
@@ -27,44 +27,57 @@ export default function DocumentsUpload() {
     const [selectedDocType, setSelectedDocType] = useState(documentTypes[0].id)
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (!e.target.files || !referenceNumber.trim()) return
+        const file = e.target.files?.[0]
+        const reference = referenceNumber.trim().toUpperCase()
+        if (!file || !reference) return
+
+        const problem = fileProblem(file)
+        if (problem) {
+            alert(problem)
+            e.target.value = ''
+            return
+        }
 
         setUploading(true)
-        const file = e.target.files[0]
-        const fileName = `${referenceNumber}/${selectedDocType}-${Date.now()}-${file.name}`
+        const path = `orders/${reference}/${selectedDocType}-${Date.now()}.${safeExtension(file)}`
 
         // Add to list with uploading status
         const newDoc: UploadedDoc = {
             name: file.name,
             type: selectedDocType,
-            url: '',
             status: 'uploading'
         }
         setDocuments(prev => [...prev, newDoc])
 
         try {
-            const { error } = await supabase.storage
-                .from('documents')
-                .upload(fileName, file)
+            const { data: exists, error: lookupError } = await supabase
+                .rpc('order_reference_exists', { p_reference: reference })
+            if (lookupError) throw lookupError
+            if (!exists) {
+                alert('لم نجد طلباً بهذا الرقم. تأكد من رقم المرجع.')
+                setDocuments(prev => prev.filter(d => d !== newDoc))
+                return
+            }
 
+            // Private bucket: only staff can open these files, in the app
+            const { error } = await supabase.storage
+                .from('customer-uploads')
+                .upload(path, file)
             if (error) throw error
 
-            const { data: urlData } = supabase.storage
-                .from('documents')
-                .getPublicUrl(fileName)
-
-            // Save to database
-            await supabase.from('documents').insert({
-                order_id: referenceNumber,
+            const { error: recordError } = await supabase.from('documents').insert({
+                reference_number: reference,
                 document_type: selectedDocType,
-                file_url: urlData.publicUrl,
-                file_name: file.name
+                document_data: { file_name: file.name.slice(0, 200) },
+                file_paths: [path],
+                upload_status: 'received'
             })
+            if (recordError) throw recordError
 
             // Update status
             setDocuments(prev => prev.map(d =>
                 d.name === file.name && d.status === 'uploading'
-                    ? { ...d, url: urlData.publicUrl, status: 'success' }
+                    ? { ...d, status: 'success' }
                     : d
             ))
         } catch (error) {

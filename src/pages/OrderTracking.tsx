@@ -4,10 +4,8 @@ import { supabase } from '../lib/supabase'
 import './OrderTracking.css'
 
 interface OrderData {
-    id: string
     reference_number: string
     customer_name: string
-    customer_phone: string
     car_brand: string
     car_model: string
     status: string
@@ -31,21 +29,22 @@ export default function OrderTracking() {
     const statusMap: Record<string, { label: string; color: string }> = {
         pending: { label: 'في الانتظار', color: '#f59e0b' },
         confirmed: { label: 'مؤكد', color: '#3b82f6' },
-        purchased: { label: 'تم الشراء', color: '#8b5cf6' },
+        bought: { label: 'تم الشراء', color: '#8b5cf6' },
         shipped: { label: 'تم الشحن', color: '#06b6d4' },
         customs: { label: 'في الجمارك', color: '#f97316' },
         ready: { label: 'جاهز للاستلام', color: '#10b981' },
-        delivered: { label: 'تم التسليم', color: '#22c55e' }
+        delivered: { label: 'تم التسليم', color: '#22c55e' },
+        cancelled: { label: 'ملغى', color: '#ef4444' }
     }
 
     const getTrackingSteps = (currentStatus: string): TrackingStep[] => {
-        const allStatuses = ['pending', 'confirmed', 'purchased', 'shipped', 'customs', 'ready', 'delivered']
+        const allStatuses = ['pending', 'confirmed', 'bought', 'shipped', 'customs', 'ready', 'delivered']
         const currentIndex = allStatuses.indexOf(currentStatus)
 
         return [
             { status: 'pending', label: 'في الانتظار', icon: Clock, completed: currentIndex > 0, current: currentStatus === 'pending' },
             { status: 'confirmed', label: 'مؤكد', icon: CheckCircle, completed: currentIndex > 1, current: currentStatus === 'confirmed' },
-            { status: 'purchased', label: 'تم الشراء', icon: Package, completed: currentIndex > 2, current: currentStatus === 'purchased' },
+            { status: 'bought', label: 'تم الشراء', icon: Package, completed: currentIndex > 2, current: currentStatus === 'bought' },
             { status: 'shipped', label: 'تم الشحن', icon: Ship, completed: currentIndex > 3, current: currentStatus === 'shipped' },
             { status: 'customs', label: 'في الجمارك', icon: AlertCircle, completed: currentIndex > 4, current: currentStatus === 'customs' },
             { status: 'ready', label: 'جاهز للاستلام', icon: Truck, completed: currentIndex > 5, current: currentStatus === 'ready' },
@@ -63,15 +62,14 @@ export default function OrderTracking() {
 
         try {
             const { data, error: fetchError } = await supabase
-                .from('orders')
-                .select('*')
-                .eq('reference_number', referenceNumber.trim().toUpperCase())
-                .single()
+                .rpc('track_order', { p_reference: referenceNumber })
 
-            if (fetchError || !data) {
+            if (fetchError) throw fetchError
+            const found = (data as OrderData[] | null)?.[0]
+            if (!found) {
                 setError('لم نتمكن من العثور على طلب بهذا الرقم. تأكد من صحة رقم المرجع.')
             } else {
-                setOrder(data)
+                setOrder(found)
             }
         } catch {
             setError('حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.')
@@ -160,7 +158,7 @@ export default function OrderTracking() {
                             </div>
 
                             {/* Progress Timeline */}
-                            <div className="progress-card card">
+                            {order.status !== 'cancelled' && <div className="progress-card card">
                                 <h3>مراحل الطلب</h3>
                                 <div className="tracking-timeline">
                                     {getTrackingSteps(order.status).map((step, index) => (
@@ -176,7 +174,7 @@ export default function OrderTracking() {
                                         </div>
                                     ))}
                                 </div>
-                            </div>
+                            </div>}
                         </div>
 
                         {/* Contact CTA */}
