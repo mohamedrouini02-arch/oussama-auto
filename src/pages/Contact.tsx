@@ -2,6 +2,7 @@ import emailjs from '@emailjs/browser'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { WhatsAppIcon } from '../components/BrandIcons'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { bringIntoView, useContact, usePageMeta } from '../lib/hooks'
 import { displayPhone, SOCIAL, whatsappLink } from '../lib/site'
@@ -62,10 +63,12 @@ export default function Contact() {
     ]
 
     return (
-        <div className="container section order-layout">
+        <>
+        <PageHead tone="sun" title={tx('تواصل معنا', 'Contactez-nous')}>
+            <p>{tx('أسرع طريقة هي واتساب.', 'Le plus rapide est WhatsApp.')}</p>
+        </PageHead>
+        <div className="container order-layout lifted">
             <div>
-                <h1>{tx('تواصل معنا', 'Contactez-nous')}</h1>
-                <p>{tx('أسرع طريقة هي واتساب.', 'Le plus rapide est WhatsApp.')}</p>
                 <ul className="channels">
                     {channels.map(({ href, Icon, label, value, ltr }) => (
                         <li key={href}>
@@ -76,7 +79,7 @@ export default function Contact() {
                     ))}
                 </ul>
                 <h2 className="hours-title">{tx('ساعات العمل', "Heures d'ouverture")}</h2>
-                <dl className="specs">
+                <dl className="specs hours">
                     <div><dt>{tx('الأحد إلى الخميس', 'Dimanche à jeudi')}</dt><dd><bdi dir="ltr">9:00 – 18:00</bdi></dd></div>
                     <div><dt>{tx('السبت', 'Samedi')}</dt><dd><bdi dir="ltr">10:00 – 16:00</bdi></dd></div>
                     <div><dt>{tx('الجمعة', 'Vendredi')}</dt><dd>{tx('مغلق', 'Fermé')}</dd></div>
@@ -120,5 +123,6 @@ export default function Contact() {
                 </form>
             )}
         </div>
+        </>
     )
 }

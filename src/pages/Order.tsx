@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import OrderForm from '../components/OrderForm'
 import Photo from '../components/Photo'
 import Price from '../components/Price'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { useStock } from '../data/api'
 import { usePageMeta } from '../lib/hooks'
@@ -19,9 +20,8 @@ export default function Order() {
     const isWaiting = stockId !== null && !stock.data && !stock.failed
 
     return (
-        <div className="container section order-layout">
-            <div>
-                <h1>{tx('اطلب سيارتك', 'Commandez votre voiture')}</h1>
+        <>
+            <PageHead tone="orange" title={tx('اطلب سيارتك', 'Commandez votre voiture')} car={{ src: '/cars-cut/torres.webp', width: 634, height: 430 }}>
                 <p>{tx('اترك رقمك ونتصل بك خلال 24 ساعة.', 'Laissez votre numéro, nous vous appelons sous 24 h.')}</p>
                 {stockCar && (
                     <div className="order-car">
@@ -32,8 +32,10 @@ export default function Order() {
                         </div>
                     </div>
                 )}
+            </PageHead>
+            <div className="container narrow lifted">
+                {!isWaiting && <OrderForm modelId={params.get('model') ?? undefined} stockCar={stockCar} />}
             </div>
-            {!isWaiting && <OrderForm modelId={params.get('model') ?? undefined} stockCar={stockCar} />}
-        </div>
+        </>
     )
 }

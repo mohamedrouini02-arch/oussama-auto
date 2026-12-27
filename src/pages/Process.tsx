@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Voyage from '../components/Voyage'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { useContact, usePageMeta } from '../lib/hooks'
 import { whatsappLink } from '../lib/site'
@@ -16,21 +17,24 @@ export default function Process() {
 
     return (
         <>
-            <div className="page-head container"><h1>{t('processPage.hero.title')}</h1></div>
+            <PageHead tone="orange" title={t('processPage.hero.title')} car={{ src: '/cars-cut/torres.webp', width: 634, height: 430 }} />
             <Voyage />
             <section className="container section">
                 <ol className="steps">
                     {STEPS.map(step => (
-                        <li key={step}>
-                            <h2>{t(`processPage.step${step}.title`)}</h2>
-                            <p className="steps-duration">{t(`processPage.step${step}.duration`)}</p>
-                            <p>{t(`processPage.step${step}.desc`)}</p>
+                        <li key={step} style={{ '--step': step } as React.CSSProperties}>
+                            <b className="steps-number" aria-hidden="true">{step}</b>
+                            <div>
+                                <h2>{t(`processPage.step${step}.title`)}</h2>
+                                <p className="steps-duration">{t(`processPage.step${step}.duration`)}</p>
+                                <p>{t(`processPage.step${step}.desc`)}</p>
+                            </div>
                             <ul className="plain-list">{[1, 2, 3].map(detail => <li key={detail}>{t(`processPage.step${step}.detail${detail}`)}</li>)}</ul>
                         </li>
                     ))}
                 </ol>
             </section>
-            <section className="section band-light">
+            <section className="section">
                 <div className="container two-columns">
                     <div>
                         <h2>{t('processPage.docs.title')}</h2>

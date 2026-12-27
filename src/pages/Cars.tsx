@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import LoadState from '../components/LoadState'
 import ModelCard from '../components/ModelCard'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { useModels, useStock, type CarData } from '../data/api'
 import { BUDGET_BANDS, findBand, type BudgetBand } from '../lib/budget'
@@ -38,10 +39,9 @@ export default function Cars() {
 
     return (
         <>
-            <div className="page-head container">
-                <h1>{tx('الموديلات والأسعار', 'Modèles et prix')}</h1>
+            <PageHead tone="sun" title={tx('الموديلات والأسعار', 'Modèles et prix')} car={{ src: '/cars-cut/morning.webp', width: 645, height: 438 }}>
                 <p>{tx('موديلات نستوردها حسب الطلب. السعر يتغير حسب السنة والفئة والمسافة، ويشمل الشحن ولا يشمل الجمارك.', 'Les modèles que nous importons sur commande. Le prix varie selon l’année, la finition et le kilométrage. Il comprend le transport, pas la douane.')}</p>
-            </div>
+            </PageHead>
             <div className="container section-end">
                 <LoadState resource={models}>
                     {cars => {
@@ -52,7 +52,7 @@ export default function Cars() {
                         return (
                             <>
                                 <div className="filters filters-models">
-                                    <div className="tabs" role="group" aria-label={tx('النوع', 'Type')}>
+                                    <div className="segments" role="group" aria-label={tx('النوع', 'Type')}>
                                         <button type="button" aria-pressed={!category} onClick={() => setFilter('type', '')}>{tx('الكل', 'Toutes')}</button>
                                         {CATEGORIES.filter(({ id }) => cars.some(car => car.category === id)).map(({ id, ar, fr }) => (
                                             <button type="button" key={id} aria-pressed={category === id} onClick={() => setFilter('type', id)}>{tx(ar, fr)}</button>

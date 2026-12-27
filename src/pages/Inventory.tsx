@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import LoadState from '../components/LoadState'
 import StockCard from '../components/StockCard'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { useStock } from '../data/api'
 import { BUDGET_BANDS, findBand, inBand } from '../lib/budget'
@@ -59,10 +60,9 @@ export default function Inventory() {
 
     return (
         <>
-            <div className="page-head container">
-                <h1>{tx('السيارات المتوفرة', 'Voitures disponibles')}</h1>
+            <PageHead tone="ice" title={tx('السيارات المتوفرة', 'Voitures disponibles')} car={{ src: '/cars-cut/sportage.webp', width: 803, height: 505 }}>
                 <p>{tx('سيارات حقيقية صورناها بأنفسنا. اضغط على السيارة لمشاهدة كل الصور والفيديو. الأسعار تشمل الشحن ولا تشمل الجمارك.', 'De vraies voitures, photographiées par nos soins. Ouvrez une voiture pour voir toutes les photos et la vidéo. Prix avec transport, hors douane.')}</p>
-            </div>
+            </PageHead>
             <div className="container section-end">
                 <div className="filters" role="search">
                     <label className="filter-search">
@@ -84,7 +84,7 @@ export default function Inventory() {
                         <option value="year">{tx('الأحدث صنعاً', 'Année la plus récente')}</option>
                     </select>
                 </div>
-                <div className="tabs" role="group" aria-label={tx('الحالة', 'Statut')}>
+                <div className="segments" role="group" aria-label={tx('الحالة', 'Statut')}>
                     <button type="button" aria-pressed={!filter.sold} onClick={() => setFilter('sold', '')}>{tx('للبيع', 'À vendre')}</button>
                     <button type="button" aria-pressed={filter.sold} onClick={() => setFilter('sold', '1')}>{tx('بيعت', 'Vendues')}</button>
                 </div>

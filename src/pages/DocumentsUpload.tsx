@@ -1,6 +1,7 @@
 import { FileText, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { usePageMeta } from '../lib/hooks'
 import { supabase } from '../lib/supabase'
@@ -85,10 +86,11 @@ export default function DocumentsUpload() {
     }
 
     return (
-        <div className="container section narrow">
-            <h1>{tx('إرسال الوثائق', 'Envoyer mes documents')}</h1>
-            <p className="page-lead">{tx('نحتاجها للتخليص الجمركي. لا يفتحها إلا فريقنا.', 'Il nous les faut pour le dédouanement. Seule notre équipe peut les ouvrir.')}</p>
-
+        <>
+            <PageHead tone="ice" title={tx('إرسال الوثائق', 'Envoyer mes documents')}>
+                <p>{tx('نحتاجها للتخليص الجمركي. لا يفتحها إلا فريقنا.', 'Il nous les faut pour le dédouanement. Seule notre équipe peut les ouvrir.')}</p>
+            </PageHead>
+            <div className="container narrow lifted">
             <div className="order-form documents">
                 <div className="form-group">
                     <label className="form-label" htmlFor="documents-reference">{tx('رقم مرجع الطلب', 'Référence de la commande')}</label>
@@ -116,6 +118,7 @@ export default function DocumentsUpload() {
                 </ul>
                 <p className="form-hint">{cleanReference ? tx('PDF أو JPG أو PNG، بحد أقصى 10MB للملف.', 'PDF, JPG ou PNG, 10 Mo maximum par fichier.') : tx('اكتب رقم المرجع أولاً.', "Indiquez d'abord la référence.")}</p>
             </div>
-        </div>
+            </div>
+        </>
     )
 }

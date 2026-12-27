@@ -167,3 +167,11 @@ body:has(.stage.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
   .marquee li { width: 300px; }
   .request-panel { padding-top: 170px; }
 }
+
+/* Upright tablets: wide enough for the large layout, but not for the widest letters */
+@media (min-width: 760px) and (orientation: portrait) {
+  .scene-name { top: 32%; font-stretch: 100%; font-size: calc(118vw / var(--letters)); }
+  .scene-car { bottom: 20%; }
+  .scene + .scene .scene-car { bottom: 22%; }
+  .scene-car img, .scene + .scene .scene-car img { width: 92vw; }
+}

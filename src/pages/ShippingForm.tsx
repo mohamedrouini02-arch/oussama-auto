@@ -1,5 +1,6 @@
 import { FileText, Printer, Upload } from 'lucide-react'
 import { useState } from 'react'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { bringIntoView, usePageMeta } from '../lib/hooks'
 import { supabase } from '../lib/supabase'
@@ -118,9 +119,11 @@ export default function ShippingForm() {
     }
 
     return (
-        <div className="container section narrow">
-            <h1>{tx('معلومات الشحن', "Formulaire d'expédition")}</h1>
-            <p className="page-lead">{tx('بعد شراء السيارة، نحتاج هذه المعلومات لشحنها باسمك.', "Une fois la voiture achetée, il nous faut ces informations pour l'expédier à votre nom.")}</p>
+        <>
+            <PageHead tone="sea" title={tx('معلومات الشحن', "Formulaire d'expédition")}>
+                <p>{tx('بعد شراء السيارة، نحتاج هذه المعلومات لشحنها باسمك.', "Une fois la voiture achetée, il nous faut ces informations pour l'expédier à votre nom.")}</p>
+            </PageHead>
+            <div className="container narrow lifted">
             <form className="order-form" onSubmit={submit}>
                 <h2 className="form-wide">{tx('معلوماتك', 'Vous')}</h2>
                 {field('customerName', { autoComplete: 'name' })}
@@ -153,6 +156,7 @@ export default function ShippingForm() {
                     <button type="submit" className="btn btn-primary btn-lg w-full" disabled={status === 'sending'}>{status === 'sending' ? tx('جاري الإرسال...', 'Envoi en cours...') : tx('إرسال المعلومات', 'Envoyer les informations')}</button>
                 </div>
             </form>
-        </div>
+            </div>
+        </>
     )
 }

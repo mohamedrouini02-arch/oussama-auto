@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { WhatsAppIcon } from '../components/BrandIcons'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { useContact, usePageMeta } from '../lib/hooks'
 import { whatsappLink } from '../lib/site'
@@ -57,9 +58,9 @@ export default function OrderTracking() {
     const note = order && NOT_STARTED[order.status]
 
     return (
-        <div className="container section narrow">
-            <h1>{tx('تتبع طلبك', 'Suivre ma commande')}</h1>
-            <p className="page-lead">{tx('رقم المرجع ظهر لك بعد إرسال الطلب، ويبدأ بـ WA.', 'La référence vous a été donnée après la demande. Elle commence par WA.')}</p>
+        <>
+            <PageHead tone="sea" title={tx('تتبع طلبك', 'Suivre ma commande')}>
+            <p>{tx('رقم المرجع ظهر لك بعد إرسال الطلب، ويبدأ بـ WA.', 'La référence vous a été donnée après la demande. Elle commence par WA.')}</p>
 
             <form className="tracking-search" onSubmit={search}>
                 <label className="form-label" htmlFor="tracking-reference">{tx('رقم المرجع', 'Référence')}</label>
@@ -70,8 +71,10 @@ export default function OrderTracking() {
             {state === 'missing' && <p className="form-failed" role="alert">{tx('لا يوجد طلب بهذا الرقم. تأكد من الأحرف والأرقام.', 'Aucune commande avec cette référence. Vérifiez les lettres et les chiffres.')}</p>}
             {state === 'failed' && <p className="form-failed" role="alert">{tx('تعذر البحث. تحقق من اتصالك وأعد المحاولة.', "La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.")}</p>}
 
+            </PageHead>
             {order && (
-                <section className="panel" aria-live="polite">
+                <div className="container narrow lifted">
+                <section className={`panel tracking-result is-${order.status}`} aria-live="polite">
                     <h2><bdi>{order.car_brand} {order.car_model}</bdi></h2>
                     {note && <p className="tracking-note">{tx(note.ar, note.fr)}</p>}
                     {order.status !== 'cancelled' && (
@@ -92,7 +95,8 @@ export default function OrderTracking() {
                         <WhatsAppIcon size={20} /> {tx('اسأل عن طلبك', 'Poser une question')}
                     </a>
                 </section>
+                </div>
             )}
-        </div>
+        </>
     )
 }

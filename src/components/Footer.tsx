@@ -50,6 +50,7 @@ export default function Footer() {
                     {social.map(({ href, label, Icon }) => <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon /></a>)}
                 </div>
             </div>
+            <p className="footer-name" dir="ltr" aria-hidden="true">OUSSAMA AUTO</p>
         </footer>
     )
 }

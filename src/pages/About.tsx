@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import PageHead from '../components/PageHead'
 import { useLanguage } from '../context/LanguageContext'
 import { useContent } from '../data/api'
 import { usePageMeta } from '../lib/hooks'
@@ -21,10 +22,11 @@ export default function About() {
 
     return (
         <>
+            <PageHead tone="orange" title={tx('أوسامة أوتو', 'Oussama Auto')} car={{ src: '/cars-cut/sportage.webp', width: 803, height: 505 }}>
+                <p>{story}</p>
+            </PageHead>
             <div className="container section about">
                 <div>
-                    <h1>{tx('أوسامة أوتو', 'Oussama Auto')}</h1>
-                    <p className="lead">{story}</p>
                     <p>{t('about.story.p2')}</p>
                     <h2>{t('about.mission.title')}</h2>
                     <p>{mission}</p>
@@ -40,7 +42,7 @@ export default function About() {
                     <img src="/photos/seltos-rain.webp" width="960" height="1280" alt={tx('كيا سيلتوس في كوريا', 'Kia Seltos en Corée')} loading="lazy" />
                 </div>
             </div>
-            <section className="section band-light">
+            <section className="section">
                 <dl className="container commitments">
                     {commitments.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
                 </dl>
