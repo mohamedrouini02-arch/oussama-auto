@@ -199,6 +199,10 @@ export function formatInventoryImageUrl(path: string | undefined | null): string
     return `${SUPABASE_STORAGE_URL}${cleanPath}`
 }
 
+// Only these columns are readable by the public; '*' is refused by the database
+const INVENTORY_COLUMNS =
+    'id, brand, model, year, trim, energy, transmission, country_of_origin, color, mileage, vin, vin_number, selling_price, currency, location, status, photos_urls, photos, video_url, notes, created_at'
+
 /**
  * Fetch cars directly from the live car_inventory table
  */
@@ -206,7 +210,7 @@ export async function fetchInventoryCars(): Promise<InventoryCar[]> {
     try {
         const { data, error } = await supabase
             .from('car_inventory')
-            .select('*')
+            .select(INVENTORY_COLUMNS)
             .order('created_at', { ascending: false })
 
         if (error) {
@@ -241,9 +245,9 @@ export async function fetchInventoryCars(): Promise<InventoryCar[]> {
                 brand: row.brand || '',
                 model: row.model || '',
                 year: row.year || new Date().getFullYear(),
-                carTrim: row.car_trim || '',
-                carEnergy: row.car_energy || '',
-                carTransmission: row.car_transmission || '',
+                carTrim: row.trim || '',
+                carEnergy: row.energy || '',
+                carTransmission: row.transmission || '',
                 countryOfOrigin: origin,
                 color: row.color || '',
                 mileage: row.mileage || 0,
@@ -271,7 +275,7 @@ export async function fetchInventoryCarById(id: string): Promise<InventoryCar | 
     try {
         const { data, error } = await supabase
             .from('car_inventory')
-            .select('*')
+            .select(INVENTORY_COLUMNS)
             .eq('id', id)
             .single()
 
@@ -302,9 +306,9 @@ export async function fetchInventoryCarById(id: string): Promise<InventoryCar | 
             brand: data.brand || '',
             model: data.model || '',
             year: data.year || new Date().getFullYear(),
-            carTrim: data.car_trim || '',
-            carEnergy: data.car_energy || '',
-            carTransmission: data.car_transmission || '',
+            carTrim: data.trim || '',
+            carEnergy: data.energy || '',
+            carTransmission: data.transmission || '',
             countryOfOrigin: origin,
             color: data.color || '',
             mileage: data.mileage || 0,

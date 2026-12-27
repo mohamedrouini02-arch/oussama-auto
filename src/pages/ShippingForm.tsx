@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Upload, FileText, CheckCircle, Download } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { fileProblem, safeExtension } from '../lib/uploads'
 import { jsPDF } from 'jspdf'
 import './ShippingForm.css'
 
@@ -26,9 +27,15 @@ export default function ShippingForm() {
     }
 
     const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
-            setPhotos(Array.from(e.target.files))
+        if (!e.target.files) return
+        const selected = Array.from(e.target.files)
+        const problem = selected.map(fileProblem).find(Boolean)
+        if (problem) {
+            alert(problem)
+            e.target.value = ''
+            return
         }
+        setPhotos(selected)
     }
 
     const generatePDF = () => {
@@ -76,34 +83,28 @@ export default function ShippingForm() {
         setIsSubmitting(true)
 
         try {
-            // Upload photos to Supabase Storage
+            // Photos go to a private bucket; only staff can open them in the app
             const photoUrls: string[] = []
             for (const photo of photos) {
-                const fileName = `${Date.now()}-${photo.name}`
-                const { data, error } = await supabase.storage
-                    .from('shipping-photos')
-                    .upload(fileName, photo)
-
-                if (!error && data) {
-                    const { data: urlData } = supabase.storage
-                        .from('shipping-photos')
-                        .getPublicUrl(fileName)
-                    photoUrls.push(urlData.publicUrl)
-                }
+                const path = `shipping/${crypto.randomUUID()}.${safeExtension(photo)}`
+                const { error: uploadError } = await supabase.storage
+                    .from('customer-uploads')
+                    .upload(path, photo)
+                if (uploadError) throw uploadError
+                photoUrls.push(supabase.storage.from('customer-uploads').getPublicUrl(path).data.publicUrl)
             }
 
-            // Save form data
             const { error } = await supabase.from('shipping_forms').insert({
-                customer_name: formData.customerName,
-                customer_email: formData.customerEmail,
-                customer_phone: formData.customerPhone,
-                passport_number: formData.passportNumber,
-                full_address: formData.fullAddress,
-                postal_code: formData.postalCode,
-                zip_code: formData.zipCode,
-                vehicle_model: formData.vehicleModel,
-                vin_number: formData.vinNumber,
-                photos: photoUrls,
+                name: formData.customerName.trim(),
+                email: formData.customerEmail.trim(),
+                phone: formData.customerPhone.trim(),
+                passport_number: formData.passportNumber.trim(),
+                address: formData.fullAddress.trim(),
+                code_postal: formData.postalCode.trim(),
+                zip_number: formData.zipCode.trim(),
+                vehicle_model: formData.vehicleModel.trim(),
+                vin_number: formData.vinNumber.trim(),
+                vehicle_photos_urls: photoUrls.length > 0 ? photoUrls.join(',') : null,
                 status: 'pending'
             })
 
