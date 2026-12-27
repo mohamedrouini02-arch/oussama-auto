@@ -70,6 +70,7 @@
 .price-main small { font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
 .price-exact { display: block; font-size: 0.875rem; color: var(--muted); }
 .price-ask { font-family: var(--font-display); font-weight: 700; }
+.price-terms { display: block; margin-top: 6px; font-weight: 600; }
 .price-large .price-main { font-size: clamp(2.25rem, 7vw, 3.25rem); }
 .price-large .price-main small { font-size: 1rem; }
 .price-large .price-exact { font-size: 1.0625rem; }

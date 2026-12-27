@@ -20,7 +20,7 @@ export default function Home() {
     const stock = useStock()
     const models = useModels()
     const hero = useContent().data?.hero
-    usePageMeta('', tx('سيارات كورية بصور وفيديوهات حقيقية وأسعار واضحة، مع الشحن والجمارك والتوصيل إلى ولايتك.', 'Voitures coréennes avec photos et vidéos réelles, prix affichés, transport, dédouanement et livraison dans votre wilaya.'))
+    usePageMeta('', tx('سيارات كورية بصور وفيديوهات حقيقية وأسعار واضحة، ونتابع إجراءات الشحن والجمارك حتى ولايتك.', 'Voitures coréennes avec photos et vidéos réelles, prix affichés. Nous suivons le transport et la douane jusqu’à votre wilaya.'))
 
     const available = stock.data?.filter(car => car.status === 'available') ?? []
     const sold = stock.data?.filter(car => car.status === 'sold' && car.photos.length > 0).slice(0, SOLD_COUNT) ?? []

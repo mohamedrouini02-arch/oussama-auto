@@ -61,7 +61,7 @@ export default function Inventory() {
         <>
             <div className="page-head container">
                 <h1>{tx('السيارات المتوفرة', 'Voitures disponibles')}</h1>
-                <p>{tx('سيارات حقيقية صورناها بأنفسنا. اضغط على السيارة لمشاهدة كل الصور والفيديو.', 'De vraies voitures, photographiées par nos soins. Ouvrez une voiture pour voir toutes les photos et la vidéo.')}</p>
+                <p>{tx('سيارات حقيقية صورناها بأنفسنا. اضغط على السيارة لمشاهدة كل الصور والفيديو. الأسعار تشمل الشحن ولا تشمل الجمارك.', 'De vraies voitures, photographiées par nos soins. Ouvrez une voiture pour voir toutes les photos et la vidéo. Prix avec transport, hors douane.')}</p>
             </div>
             <div className="container section-end">
                 <div className="filters" role="search">

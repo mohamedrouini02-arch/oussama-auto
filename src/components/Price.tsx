@@ -34,6 +34,9 @@ export default function Price({ amount, upTo, size = 'normal' }: PriceProps) {
             <span className="price-exact">
                 {range(formatNumber)} {currencyLabel(language)}
             </span>
+            {size === 'large' && (
+                <span className="price-terms">{tx('الشحن إلى الجزائر مشمول. الجمارك غير مشمولة.', "Transport jusqu'en Algérie inclus. Douane non incluse.")}</span>
+            )}
         </p>
     )
 }

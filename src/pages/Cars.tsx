@@ -40,7 +40,7 @@ export default function Cars() {
         <>
             <div className="page-head container">
                 <h1>{tx('الموديلات والأسعار', 'Modèles et prix')}</h1>
-                <p>{tx('موديلات نستوردها حسب الطلب. السعر يتغير حسب السنة والفئة والمسافة.', 'Les modèles que nous importons sur commande. Le prix varie selon l’année, la finition et le kilométrage.')}</p>
+                <p>{tx('موديلات نستوردها حسب الطلب. السعر يتغير حسب السنة والفئة والمسافة، ويشمل الشحن ولا يشمل الجمارك.', 'Les modèles que nous importons sur commande. Le prix varie selon l’année, la finition et le kilométrage. Il comprend le transport, pas la douane.')}</p>
             </div>
             <div className="container section-end">
                 <LoadState resource={models}>

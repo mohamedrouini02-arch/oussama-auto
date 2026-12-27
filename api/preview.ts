@@ -27,7 +27,7 @@ interface ModelRow {
 const FALLBACK: Preview = {
     path: '/',
     title: 'أوسامة أوتو | استيراد السيارات الكورية والصينية إلى الجزائر',
-    description: 'سيارات بصور وفيديوهات حقيقية وأسعار واضحة، مع الشحن والجمارك والتوصيل إلى ولايتك.',
+    description: 'سيارات بصور وفيديوهات حقيقية وأسعار واضحة، ونتابع إجراءات الشحن والجمارك حتى ولايتك.',
     image: '/og.jpg',
 }
 
@@ -45,7 +45,7 @@ async function stockPreview(id: string): Promise<Preview | null> {
         isSold ? 'بيعت' : car.status === 'reserved' ? 'محجوزة' : 'متوفرة الآن',
         car.trim,
         car.mileage !== null && `${formatNumber(car.mileage)} كم`,
-        !isSold && car.price !== null && `${formatNumber(car.price)} دج`,
+        !isSold && car.price !== null && `${formatNumber(car.price)} دج، الشحن مشمول والجمارك غير مشمولة`,
     ]
     const price = !isSold && car.price !== null ? ` | ${toMillions(car.price)} مليون سنتيم` : ''
     return {
@@ -67,7 +67,7 @@ async function modelPreview(slug: string): Promise<Preview | null> {
     return {
         path: `/cars/${slug}`,
         title: `${model.brand_ar} ${model.model_ar} ${yearRange(model.year, model.end_year ?? undefined)} | ابتداءً من ${toMillions(lowest)} مليون سنتيم`,
-        description: `ابتداءً من ${formatNumber(lowest)} دج، مع الشحن والجمارك والتوصيل إلى ولايتك.`,
+        description: `ابتداءً من ${formatNumber(lowest)} دج. الشحن إلى الجزائر مشمول، والجمارك غير مشمولة.`,
         image: model.image,
     }
 }
