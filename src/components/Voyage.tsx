@@ -47,17 +47,24 @@ function buildRoute() {
     return { points, lengths, total: lengths[lengths.length - 1] }
 }
 
-function buildLand(): Path2D {
-    const path = new Path2D()
-    for (const ring of land as number[][]) {
+interface Coast { path: Path2D; left: number; right: number; top: number; bottom: number }
+
+/** One shape per coast, with its limits, so that only the land on screen is drawn. */
+function buildLand(): Coast[] {
+    return (land as number[][]).map(ring => {
+        const coast: Coast = { path: new Path2D(), left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }
         for (let i = 0; i < ring.length; i += 2) {
             const [x, y] = project([ring[i] / 10, ring[i + 1] / 10])
-            if (i === 0) path.moveTo(x, y)
-            else path.lineTo(x, y)
+            if (i === 0) coast.path.moveTo(x, y)
+            else coast.path.lineTo(x, y)
+            coast.left = Math.min(coast.left, x)
+            coast.right = Math.max(coast.right, x)
+            coast.top = Math.min(coast.top, y)
+            coast.bottom = Math.max(coast.bottom, y)
         }
-        path.closePath()
-    }
-    return path
+        coast.path.closePath()
+        return coast
+    })
 }
 
 const clamp = gsap.utils.clamp(0, 1)
@@ -73,7 +80,7 @@ export default function Voyage({ linkToSteps = false }: { linkToSteps?: boolean 
         () => {
             const context = canvas.current!.getContext('2d')!
             const route = buildRoute()
-            const landPath = buildLand()
+            const coasts = buildLand()
             const state = { progress: 0 }
             const captions = gsap.utils.toArray<HTMLElement>('.voyage-stage')
             const ports = [
@@ -108,7 +115,12 @@ export default function Voyage({ linkToSteps = false }: { linkToSteps?: boolean 
                 context.scale(scale, scale)
                 context.translate(-ship[0], -ship[1])
                 context.fillStyle = '#1a5a70'
-                context.fill(landPath)
+                const left = ship[0] - centerX / scale
+                const top = ship[1] - centerY / scale
+                for (const coast of coasts) {
+                    const isVisible = coast.right > left && coast.left < left + width / scale && coast.bottom > top && coast.top < top + height / scale
+                    if (isVisible) context.fill(coast.path)
+                }
 
                 context.lineCap = 'round'
                 context.lineJoin = 'round'

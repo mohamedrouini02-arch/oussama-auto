@@ -3,6 +3,7 @@ export const SITE_URL = 'https://oussamaauto.com'
 /** Used until the CMS "contact" section loads, or when it is missing a value. */
 export const DEFAULT_CONTACT = {
     phone: '+213782769427',
+    phone2: '+213557060478',
     whatsapp: '+821068737079',
     email: 'info@oussamaauto.com',
     address_ar: 'الميلية، جيجل، الجزائر',
@@ -16,8 +17,14 @@ export const SOCIAL = {
     tiktok: 'https://www.tiktok.com/@oussama..auto',
     facebook: 'https://www.facebook.com/share/1AP9qrFNmu/',
     telegram: 'https://t.me/oussamaauto',
-    whatsappGroup: 'https://chat.whatsapp.com/HzmjstGZ89iKCsno9IW9Xk',
-    map: 'https://maps.app.goo.gl/Te7cmtU5iBoiRxAv6',
+    map: 'https://maps.app.goo.gl/GiNXwTdqgbikJNz59',
+}
+
+/** The group's invite link stopped working. Until there is a new one, the button asks us for an invitation. */
+const WHATSAPP_GROUP_INVITE = ''
+
+export function whatsappGroupLink(number: string, message: string): string {
+    return WHATSAPP_GROUP_INVITE || whatsappLink(number, message)
 }
 
 export function whatsappLink(number: string, message?: string): string {

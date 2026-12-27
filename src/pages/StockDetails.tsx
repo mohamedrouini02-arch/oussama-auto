@@ -52,7 +52,7 @@ function ShareButton({ title, url }: { title: string; url: string }) {
 
 function Details({ car, all }: { car: StockCar; all: StockCar[] }) {
     const { language, tx } = useLanguage()
-    const { phone } = useContact()
+    const [phone] = useContact().phones
     const name = stockName(car)
     const title = `${name} ${car.trim} ${car.year}`.replace(/\s+/g, ' ')
     const url = `${SITE_URL}/inventory/${car.id}`

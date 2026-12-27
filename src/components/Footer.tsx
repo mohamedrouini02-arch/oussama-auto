@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useContact } from '../lib/hooks'
-import { displayPhone, SOCIAL, whatsappLink } from '../lib/site'
+import { displayPhone, SOCIAL, whatsappGroupLink, whatsappLink } from '../lib/site'
 import { FacebookIcon, TelegramIcon, TikTokIcon, WhatsAppIcon } from './BrandIcons'
 
 export default function Footer() {
@@ -12,14 +12,14 @@ export default function Footer() {
         { href: SOCIAL.tiktok, label: 'TikTok', Icon: TikTokIcon },
         { href: SOCIAL.facebook, label: 'Facebook', Icon: FacebookIcon },
         { href: SOCIAL.telegram, label: 'Telegram', Icon: TelegramIcon },
-        { href: SOCIAL.whatsappGroup, label: tx('مجموعة واتساب', 'Groupe WhatsApp'), Icon: WhatsAppIcon },
+        { href: whatsappGroupLink(contact.whatsapp, tx('السلام عليكم، أريد الانضمام إلى مجموعة واتساب.', 'Bonjour, je souhaite rejoindre le groupe WhatsApp.')), label: tx('مجموعة واتساب', 'Groupe WhatsApp'), Icon: WhatsAppIcon },
     ]
 
     return (
         <footer className="footer">
             <div className="container footer-grid">
                 <div>
-                    <img src="/logo.png" alt="Oussama Auto" className="footer-logo" width="500" height="152" loading="lazy" />
+                    <img src="/logo.png" alt="Oussama Auto" className="footer-logo" width="500" height="141" loading="lazy" />
                     <p>{tx('استيراد السيارات الكورية والصينية إلى الجزائر، من اختيار السيارة إلى تسليمها.', 'Importation de voitures coréennes et chinoises en Algérie, du choix de la voiture à sa livraison.')}</p>
                 </div>
                 <nav aria-label={tx('السيارات', 'Voitures')}>
@@ -37,7 +37,7 @@ export default function Footer() {
                 </nav>
                 <div>
                     <h2>{tx('تواصل معنا', 'Contact')}</h2>
-                    <a href={`tel:${contact.phone}`}><bdi dir="ltr">{displayPhone(contact.phone)}</bdi></a>
+                    {contact.phones.map(phone => <a key={phone} href={`tel:${phone}`}><bdi dir="ltr">{displayPhone(phone)}</bdi></a>)}
                     <a href={whatsappLink(contact.whatsapp)} target="_blank" rel="noopener noreferrer">{tx('واتساب', 'WhatsApp')} <bdi dir="ltr">{contact.whatsapp}</bdi></a>
                     <a href={`mailto:${contact.email}`}><bdi dir="ltr">{contact.email}</bdi></a>
                     <a href={SOCIAL.map} target="_blank" rel="noopener noreferrer">{contact.address}</a>

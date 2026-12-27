@@ -10,6 +10,13 @@ export default function Header() {
 
     useEffect(() => setIsMenuOpen(false), [pathname])
 
+    useEffect(() => {
+        if (!isMenuOpen) return
+        const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setIsMenuOpen(false)
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+    }, [isMenuOpen])
+
     const links = [
         { path: '/inventory', label: tx('السيارات المتوفرة', 'Voitures disponibles') },
         { path: '/cars', label: tx('الموديلات والأسعار', 'Modèles et prix') },
@@ -21,8 +28,9 @@ export default function Header() {
 
     return (
         <header className="header">
+            {isMenuOpen && <div className="header-backdrop" onClick={() => setIsMenuOpen(false)} />}
             <div className="container header-bar">
-                <Link to="/" className="header-logo"><img src="/logo.png" alt="Oussama Auto" width="500" height="152" /></Link>
+                <Link to="/" className="header-logo"><img src="/logo.png" alt="Oussama Auto" width="500" height="141" /></Link>
                 <nav className={`header-nav ${isMenuOpen ? 'is-open' : ''}`} id="main-menu" aria-label={tx('القائمة', 'Menu')}>
                     {links.map(link => <NavLink key={link.path} to={link.path}>{link.label}</NavLink>)}
                 </nav>

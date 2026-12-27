@@ -78,7 +78,7 @@ export default function Inventory() {
                         {brands.map(brand => <option key={brand} value={brand}>{brand}</option>)}
                     </select>
                     <select className="form-select" value={filter.sort} onChange={event => setFilter('sort', event.target.value)} aria-label={tx('الترتيب', 'Trier')}>
-                        <option value="">{tx('الأحدث أولاً', "Les plus récentes d'abord")}</option>
+                        <option value="">{tx('الأحدث أولاً', 'Dernières arrivées')}</option>
                         <option value="price">{tx('الأقل سعراً', 'Les moins chères')}</option>
                         <option value="mileage">{tx('الأقل مسافة', 'Le moins de kilomètres')}</option>
                         <option value="year">{tx('الأحدث صنعاً', 'Année la plus récente')}</option>
@@ -92,7 +92,7 @@ export default function Inventory() {
                     {cars => {
                         const results = visible(cars)
                         if (results.length > 0) {
-                            return <div className="card-grid">{results.map((car, index) => <StockCard key={car.id} car={car} eager={index < 4} />)}</div>
+                            return <><h2 className="visually-hidden">{tx('النتائج', 'Résultats')}</h2><div className="card-grid">{results.map((car, index) => <StockCard key={car.id} car={car} eager={index < 4} />)}</div></>
                         }
                         return (
                             <div className="notice">

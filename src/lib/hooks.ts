@@ -27,13 +27,13 @@ export function bringIntoView(element: HTMLElement | null) {
     element?.scrollIntoView({ block: 'nearest' })
 }
 
-/** Phone, WhatsApp, email and address, as edited in the app. */
+/** Phones (the first one is the main line), WhatsApp, email and address, as edited in the app. */
 export function useContact() {
     const { tx } = useLanguage()
     const edited = useContent().data?.contact ?? {}
     const pick = (key: keyof typeof DEFAULT_CONTACT) => edited[key] || DEFAULT_CONTACT[key]
     return {
-        phone: pick('phone').replace(/[^\d+]/g, ''),
+        phones: [pick('phone'), pick('phone2')].map(phone => phone.replace(/[^\d+]/g, '')),
         whatsapp: pick('whatsapp'),
         email: pick('email'),
         address: tx(pick('address_ar'), pick('address_fr')),

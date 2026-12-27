@@ -70,6 +70,7 @@ export default function Cars() {
                                         {BUDGET_BANDS.map(item => <option key={item.id} value={item.id}>{tx(item.ar, item.fr)}</option>)}
                                     </select>
                                 </div>
+                                <h2 className="visually-hidden">{tx('النتائج', 'Résultats')}</h2>
                                 {results.length > 0
                                     ? <div className="model-grid">{results.map(car => <ModelCard key={car.id} car={car} inStock={countInStock(car)} />)}</div>
                                     : <p className="notice">{tx('لا يوجد موديل بهذه المواصفات في القائمة.', 'Aucun modèle de la liste ne correspond.')}</p>}

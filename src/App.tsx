@@ -2,8 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom'
 import Footer from './components/Footer'
 import Header from './components/Header'
-import ScrollToTop from './components/ScrollToTop'
-import SmoothScroll from './components/SmoothScroll'
+import PageScroll from './components/PageScroll'
 import WhatsAppButton from './components/WhatsAppButton'
 import { LanguageProvider } from './context/LanguageContext'
 import Home from './pages/Home'
@@ -26,8 +25,7 @@ export default function App() {
     return (
         <LanguageProvider>
             <Router>
-                <ScrollToTop />
-                <SmoothScroll />
+                <PageScroll />
                 <Header />
                 <main>
                     <Suspense fallback={<div className="page-loading" />}>

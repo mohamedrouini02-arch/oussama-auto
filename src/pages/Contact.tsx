@@ -49,7 +49,7 @@ export default function Contact() {
 
     const channels = [
         { href: whatsappLink(contact.whatsapp), Icon: WhatsAppIcon, label: tx('واتساب', 'WhatsApp'), value: contact.whatsapp, ltr: true },
-        { href: `tel:${contact.phone}`, Icon: Phone, label: tx('الهاتف', 'Téléphone'), value: displayPhone(contact.phone), ltr: true },
+        ...contact.phones.map(phone => ({ href: `tel:${phone}`, Icon: Phone, label: tx('الهاتف', 'Téléphone'), value: displayPhone(phone), ltr: true })),
         { href: `mailto:${contact.email}`, Icon: Mail, label: tx('البريد الإلكتروني', 'Email'), value: contact.email, ltr: true },
         { href: SOCIAL.map, Icon: MapPin, label: tx('العنوان', 'Adresse'), value: contact.address, ltr: false },
     ]

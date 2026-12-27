@@ -16,8 +16,10 @@ export default function WhatsAppButton() {
 
     const message = tx('السلام عليكم، أريد الاستفسار عن استيراد سيارة.', "Bonjour, je souhaite me renseigner sur l'importation d'une voiture.")
     return (
-        <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className="whatsapp-float" aria-label={tx('راسلنا على واتساب', 'Écrivez-nous sur WhatsApp')}>
-            <WhatsAppIcon size={28} />
-        </a>
+        <aside aria-label={tx('واتساب', 'WhatsApp')}>
+            <a href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer" className="whatsapp-float" aria-label={tx('راسلنا على واتساب', 'Écrivez-nous sur WhatsApp')}>
+                <WhatsAppIcon size={28} />
+            </a>
+        </aside>
     )
 }

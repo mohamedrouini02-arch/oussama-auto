@@ -12,9 +12,9 @@ import Voyage from '../components/Voyage'
 import { useLanguage } from '../context/LanguageContext'
 import { useContent, useModels, useStock } from '../data/api'
 import { toMillions } from '../lib/format'
-import { usePageMeta } from '../lib/hooks'
-import { gsap, MOTION_OK, useGSAP } from '../lib/motion'
-import { SOCIAL } from '../lib/site'
+import { useContact, usePageMeta } from '../lib/hooks'
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '../lib/motion'
+import { SOCIAL, whatsappGroupLink } from '../lib/site'
 import { stockName } from '../lib/stock'
 
 const SOLD_COUNT = 8
@@ -25,6 +25,7 @@ export default function Home() {
     const root = useRef<HTMLDivElement>(null)
     const stock = useStock()
     const models = useModels()
+    const { whatsapp } = useContact()
     const hero = useContent().data?.hero
     usePageMeta('', tx('سيارات كورية بصور وفيديوهات حقيقية وأسعار واضحة، ونتابع إجراءات الشحن والجمارك حتى ولايتك.', 'Voitures coréennes avec photos et vidéos réelles, prix affichés. Nous suivons le transport et la douane jusqu’à votre wilaya.'))
 
@@ -36,12 +37,14 @@ export default function Home() {
     const social = [
         { href: SOCIAL.tiktok, label: 'TikTok', Icon: TikTokIcon },
         { href: SOCIAL.facebook, label: 'Facebook', Icon: FacebookIcon },
-        { href: SOCIAL.whatsappGroup, label: tx('مجموعة واتساب', 'Groupe WhatsApp'), Icon: WhatsAppIcon },
+        { href: whatsappGroupLink(whatsapp, tx('السلام عليكم، أريد الانضمام إلى مجموعة واتساب.', 'Bonjour, je souhaite rejoindre le groupe WhatsApp.')), label: tx('مجموعة واتساب', 'Groupe WhatsApp'), Icon: WhatsAppIcon },
         { href: SOCIAL.telegram, label: 'Telegram', Icon: TelegramIcon },
     ]
 
     useGSAP(
         () => {
+            // The floating WhatsApp button would cover the fields of the form
+            ScrollTrigger.create({ trigger: '.request', start: 'top 60%', end: 'bottom 80%', toggleClass: 'is-onscreen' })
             gsap.matchMedia().add(MOTION_OK, () => {
                 // The form rises over the page while the car above it drives in
                 gsap.fromTo('.request-car', { xPercent: isRTL ? -70 : 70 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.request', start: 'top bottom', end: 'top 25%', scrub: 0.5 } })
@@ -100,7 +103,7 @@ export default function Home() {
             {sold.length > 0 && (
                 <section className="home-sold">
                     <h2 className="container display">{tx('بيعت مؤخراً', 'Vendues récemment')}</h2>
-                    <div className="marquee" dir="ltr">
+                    <div className="marquee" dir="ltr" tabIndex={0} role="group" aria-label={tx('بيعت مؤخراً', 'Vendues récemment')}>
                         {[false, true].map(isCopy => (
                             <ul key={String(isCopy)} aria-hidden={isCopy}>
                                 {sold.map(car => (
