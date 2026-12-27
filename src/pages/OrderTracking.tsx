@@ -63,10 +63,9 @@ export default function OrderTracking() {
         try {
             const { data, error: fetchError } = await supabase
                 .rpc('track_order', { p_reference: referenceNumber })
-                .returns<OrderData[]>()
 
             if (fetchError) throw fetchError
-            const found = data?.[0]
+            const found = (data as OrderData[] | null)?.[0]
             if (!found) {
                 setError('لم نتمكن من العثور على طلب بهذا الرقم. تأكد من صحة رقم المرجع.')
             } else {
