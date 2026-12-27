@@ -1,322 +1,158 @@
+import { FileText, Printer, Upload } from 'lucide-react'
 import { useState } from 'react'
-import { Upload, FileText, CheckCircle, Download } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
+import { bringIntoView, usePageMeta } from '../lib/hooks'
 import { supabase } from '../lib/supabase'
 import { fileProblem, safeExtension } from '../lib/uploads'
-import { jsPDF } from 'jspdf'
-import './ShippingForm.css'
+
+const EMPTY = {
+    customerName: '',
+    customerEmail: '',
+    customerPhone: '',
+    passportNumber: '',
+    fullAddress: '',
+    postalCode: '',
+    vehicleModel: '',
+    vinNumber: '',
+}
+
+type FieldName = keyof typeof EMPTY
 
 export default function ShippingForm() {
-    const [formData, setFormData] = useState({
-        customerName: '',
-        customerEmail: '',
-        customerPhone: '',
-        passportNumber: '',
-        fullAddress: '',
-        postalCode: '',
-        zipCode: '',
-        vehicleModel: '',
-        vinNumber: ''
-    })
+    const { tx } = useLanguage()
+    const [form, setForm] = useState(EMPTY)
     const [photos, setPhotos] = useState<File[]>([])
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const [success, setSuccess] = useState(false)
+    const [photoError, setPhotoError] = useState('')
+    const [status, setStatus] = useState<'editing' | 'sending' | 'failed' | 'sent'>('editing')
+    usePageMeta(tx('معلومات الشحن', "Formulaire d'expédition"))
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target
-        setFormData(prev => ({ ...prev, [name]: value }))
+    const labels: Record<FieldName, string> = {
+        customerName: tx('الاسم الكامل كما في جواز السفر', 'Nom complet, comme sur le passeport'),
+        customerEmail: tx('البريد الإلكتروني', 'Email'),
+        customerPhone: tx('رقم الهاتف', 'Téléphone'),
+        passportNumber: tx('رقم جواز السفر', 'Numéro de passeport'),
+        fullAddress: tx('العنوان الكامل', 'Adresse complète'),
+        postalCode: tx('الرمز البريدي', 'Code postal'),
+        vehicleModel: tx('موديل السيارة', 'Modèle de la voiture'),
+        vinNumber: tx('رقم الهيكل (VIN)', 'Numéro de châssis (VIN)'),
     }
 
-    const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (!e.target.files) return
-        const selected = Array.from(e.target.files)
+    const update = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = event.target
+        setForm(previous => ({ ...previous, [name]: value }))
+    }
+
+    const choosePhotos = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const selected = Array.from(event.target.files ?? [])
         const problem = selected.map(fileProblem).find(Boolean)
-        if (problem) {
-            alert(problem)
-            e.target.value = ''
-            return
-        }
-        setPhotos(selected)
+        setPhotoError(problem ? tx(problem.ar, problem.fr) : '')
+        if (problem) event.target.value = ''
+        else setPhotos(selected)
     }
 
-    const generatePDF = () => {
-        const doc = new jsPDF()
-
-        doc.setFont('helvetica')
-        doc.setFontSize(20)
-        doc.text('Shipping Form - Oussama Auto', 105, 20, { align: 'center' })
-
-        doc.setFontSize(12)
-        let y = 40
-
-        doc.text(`Customer Name: ${formData.customerName}`, 20, y)
-        y += 10
-        doc.text(`Email: ${formData.customerEmail}`, 20, y)
-        y += 10
-        doc.text(`Phone: ${formData.customerPhone}`, 20, y)
-        y += 10
-        doc.text(`Passport Number: ${formData.passportNumber}`, 20, y)
-        y += 15
-
-        doc.text('Address:', 20, y)
-        y += 10
-        doc.text(`${formData.fullAddress}`, 20, y)
-        y += 10
-        doc.text(`Postal Code: ${formData.postalCode}`, 20, y)
-        y += 10
-        doc.text(`ZIP: ${formData.zipCode}`, 20, y)
-        y += 15
-
-        doc.text('Vehicle Information:', 20, y)
-        y += 10
-        doc.text(`Model: ${formData.vehicleModel}`, 20, y)
-        y += 10
-        doc.text(`VIN Number: ${formData.vinNumber}`, 20, y)
-        y += 20
-
-        doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, y)
-
-        doc.save(`shipping-form-${formData.customerName.replace(/\s+/g, '-')}.pdf`)
-    }
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setIsSubmitting(true)
-
+    const submit = async (event: React.FormEvent) => {
+        event.preventDefault()
+        setStatus('sending')
         try {
             // Photos go to a private bucket; only staff can open them in the app
             const photoUrls: string[] = []
             for (const photo of photos) {
                 const path = `shipping/${crypto.randomUUID()}.${safeExtension(photo)}`
-                const { error: uploadError } = await supabase.storage
-                    .from('customer-uploads')
-                    .upload(path, photo)
+                const { error: uploadError } = await supabase.storage.from('customer-uploads').upload(path, photo)
                 if (uploadError) throw uploadError
                 photoUrls.push(supabase.storage.from('customer-uploads').getPublicUrl(path).data.publicUrl)
             }
 
             const { error } = await supabase.from('shipping_forms').insert({
-                name: formData.customerName.trim(),
-                email: formData.customerEmail.trim(),
-                phone: formData.customerPhone.trim(),
-                passport_number: formData.passportNumber.trim(),
-                address: formData.fullAddress.trim(),
-                code_postal: formData.postalCode.trim(),
-                zip_number: formData.zipCode.trim(),
-                vehicle_model: formData.vehicleModel.trim(),
-                vin_number: formData.vinNumber.trim(),
+                name: form.customerName.trim(),
+                email: form.customerEmail.trim(),
+                phone: form.customerPhone.trim(),
+                passport_number: form.passportNumber.trim(),
+                address: form.fullAddress.trim(),
+                code_postal: form.postalCode.trim(),
+                zip_number: form.postalCode.trim(),
+                vehicle_model: form.vehicleModel.trim(),
+                vin_number: form.vinNumber.trim(),
                 vehicle_photos_urls: photoUrls.length > 0 ? photoUrls.join(',') : null,
-                status: 'pending'
+                status: 'pending',
             })
-
             if (error) throw error
-
-            setSuccess(true)
+            setStatus('sent')
         } catch (error) {
-            console.error('Error:', error)
-            alert('حدث خطأ. يرجى المحاولة مرة أخرى.')
-        } finally {
-            setIsSubmitting(false)
+            console.error('Shipping form not saved:', error)
+            setStatus('failed')
         }
     }
 
-    return (
-        <div className="shipping-page">
-            {/* Hero */}
-            <section className="shipping-hero">
-                <div className="shipping-hero-bg"></div>
-                <div className="container">
-                    <div className="shipping-hero-content">
-                        <span className="section-tag">نموذج الشحن</span>
-                        <h1>معلومات الشحن</h1>
-                        <p>أكمل المعلومات المطلوبة لإتمام عملية الشحن</p>
+    const startAgain = () => {
+        setForm(EMPTY)
+        setPhotos([])
+        setStatus('editing')
+    }
+
+    const field = (name: FieldName, input: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+        <div className="form-group">
+            <label className="form-label" htmlFor={`shipping-${name}`}>{labels[name]}</label>
+            <input id={`shipping-${name}`} name={name} className="form-input" value={form[name]} onChange={update} required {...input} />
+        </div>
+    )
+
+    if (status === 'sent') {
+        return (
+            <div className="container section narrow">
+                <section className="panel" ref={bringIntoView} role="status">
+                    <h1>{tx('وصلتنا معلومات الشحن', "Informations d'expédition reçues")}</h1>
+                    <p className="page-lead no-print">{tx('سنراجعها ونتصل بك. يمكنك طباعة نسخة أو حفظها PDF.', 'Nous les vérifions et vous appelons. Vous pouvez en imprimer une copie ou la garder en PDF.')}</p>
+                    <dl className="specs">
+                        {(Object.keys(EMPTY) as FieldName[]).filter(name => form[name].trim()).map(name => (
+                            <div key={name}><dt>{labels[name]}</dt><dd><bdi>{form[name]}</bdi></dd></div>
+                        ))}
+                    </dl>
+                    <div className="actions no-print">
+                        <button type="button" className="btn btn-primary" onClick={() => window.print()}><Printer size={20} aria-hidden="true" /> {tx('طباعة أو حفظ PDF', 'Imprimer ou garder en PDF')}</button>
+                        <button type="button" className="btn btn-outline" onClick={startAgain}>{tx('نموذج لسيارة أخرى', 'Formulaire pour une autre voiture')}</button>
                     </div>
+                </section>
+            </div>
+        )
+    }
+
+    return (
+        <div className="container section narrow">
+            <h1>{tx('معلومات الشحن', "Formulaire d'expédition")}</h1>
+            <p className="page-lead">{tx('بعد شراء السيارة، نحتاج هذه المعلومات لشحنها باسمك.', "Une fois la voiture achetée, il nous faut ces informations pour l'expédier à votre nom.")}</p>
+            <form className="order-form" onSubmit={submit}>
+                <h2 className="form-wide">{tx('معلوماتك', 'Vous')}</h2>
+                {field('customerName', { autoComplete: 'name' })}
+                {field('customerPhone', { type: 'tel', dir: 'ltr', autoComplete: 'tel' })}
+                {field('customerEmail', { type: 'email', dir: 'ltr', autoComplete: 'email' })}
+                {field('passportNumber', { dir: 'ltr', autoComplete: 'off' })}
+                <div className="form-group form-wide">
+                    <label className="form-label" htmlFor="shipping-fullAddress">{labels.fullAddress}</label>
+                    <textarea id="shipping-fullAddress" name="fullAddress" className="form-textarea" rows={3} autoComplete="street-address" value={form.fullAddress} onChange={update} required />
                 </div>
-            </section>
+                {field('postalCode', { dir: 'ltr', inputMode: 'numeric', autoComplete: 'postal-code', required: false })}
 
-            {/* Form Section */}
-            <section className="shipping-form-section section">
-                <div className="container">
-                    {success ? (
-                        <div className="success-card card">
-                            <div className="success-icon">
-                                <CheckCircle size={64} />
-                            </div>
-                            <h2>تم إرسال النموذج بنجاح!</h2>
-                            <p>سنراجع معلوماتك ونتواصل معك قريباً</p>
-                            <div className="success-actions">
-                                <button className="btn btn-primary" onClick={generatePDF}>
-                                    <Download size={20} />
-                                    تحميل PDF
-                                </button>
-                                <button
-                                    className="btn btn-outline"
-                                    onClick={() => {
-                                        setSuccess(false)
-                                        setFormData({
-                                            customerName: '', customerEmail: '', customerPhone: '',
-                                            passportNumber: '', fullAddress: '', postalCode: '',
-                                            zipCode: '', vehicleModel: '', vinNumber: ''
-                                        })
-                                        setPhotos([])
-                                    }}
-                                >
-                                    إرسال نموذج جديد
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className="shipping-form card">
-                            <h2>معلومات العميل</h2>
-
-                            <div className="form-grid">
-                                <div className="form-group">
-                                    <label className="form-label">الاسم الكامل *</label>
-                                    <input
-                                        type="text"
-                                        name="customerName"
-                                        value={formData.customerName}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">البريد الإلكتروني *</label>
-                                    <input
-                                        type="email"
-                                        name="customerEmail"
-                                        value={formData.customerEmail}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">رقم الهاتف *</label>
-                                    <input
-                                        type="tel"
-                                        name="customerPhone"
-                                        value={formData.customerPhone}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">رقم جواز السفر *</label>
-                                    <input
-                                        type="text"
-                                        name="passportNumber"
-                                        value={formData.passportNumber}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <h3>عنوان التسليم</h3>
-
-                            <div className="form-group">
-                                <label className="form-label">العنوان الكامل *</label>
-                                <textarea
-                                    name="fullAddress"
-                                    value={formData.fullAddress}
-                                    onChange={handleChange}
-                                    className="form-textarea"
-                                    rows={3}
-                                    required
-                                ></textarea>
-                            </div>
-
-                            <div className="form-grid">
-                                <div className="form-group">
-                                    <label className="form-label">الرمز البريدي</label>
-                                    <input
-                                        type="text"
-                                        name="postalCode"
-                                        value={formData.postalCode}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">ZIP Code</label>
-                                    <input
-                                        type="text"
-                                        name="zipCode"
-                                        value={formData.zipCode}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                            </div>
-
-                            <h3>معلومات السيارة</h3>
-
-                            <div className="form-grid">
-                                <div className="form-group">
-                                    <label className="form-label">موديل السيارة *</label>
-                                    <input
-                                        type="text"
-                                        name="vehicleModel"
-                                        value={formData.vehicleModel}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">رقم الهيكل (VIN) *</label>
-                                    <input
-                                        type="text"
-                                        name="vinNumber"
-                                        value={formData.vinNumber}
-                                        onChange={handleChange}
-                                        className="form-input"
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <h3>صور السيارة</h3>
-
-                            <div className="photo-upload">
-                                <label className="upload-area">
-                                    <Upload size={32} />
-                                    <span>اضغط لرفع الصور</span>
-                                    <small>يمكنك رفع عدة صور</small>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        multiple
-                                        onChange={handlePhotoUpload}
-                                        hidden
-                                    />
-                                </label>
-                                {photos.length > 0 && (
-                                    <div className="uploaded-files">
-                                        {photos.map((photo, index) => (
-                                            <div key={index} className="uploaded-file">
-                                                <FileText size={16} />
-                                                <span>{photo.name}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="btn btn-primary btn-lg w-full"
-                                disabled={isSubmitting}
-                            >
-                                {isSubmitting ? 'جاري الإرسال...' : 'إرسال النموذج'}
-                            </button>
-                        </form>
-                    )}
+                <h2 className="form-wide">{tx('السيارة', 'La voiture')}</h2>
+                {field('vehicleModel')}
+                {field('vinNumber', { dir: 'ltr', autoCapitalize: 'characters', autoComplete: 'off' })}
+                <div className="form-wide">
+                    <label className="upload-area">
+                        <Upload size={28} aria-hidden="true" />
+                        <strong>{tx('أضف صور السيارة', 'Ajouter des photos de la voiture')}</strong>
+                        <span>{tx('اختياري، 10MB كحد أقصى للصورة', 'Facultatif, 10 Mo maximum par photo')}</span>
+                        <input type="file" accept="image/*" multiple onChange={choosePhotos} className="visually-hidden" />
+                    </label>
+                    {photoError && <p className="form-failed" role="alert">{photoError}</p>}
+                    <ul className="files">
+                        {photos.map(photo => <li key={photo.name}><FileText size={18} aria-hidden="true" /> <bdi>{photo.name}</bdi></li>)}
+                    </ul>
                 </div>
-            </section>
+                <div className="form-wide">
+                    {status === 'failed' && <p className="form-failed" role="alert">{tx('لم يُرسل النموذج. تحقق من اتصالك وأعد المحاولة.', "Le formulaire n'est pas parti. Vérifiez votre connexion et réessayez.")}</p>}
+                    <button type="submit" className="btn btn-primary btn-lg w-full" disabled={status === 'sending'}>{status === 'sending' ? tx('جاري الإرسال...', 'Envoi en cours...') : tx('إرسال المعلومات', 'Envoyer les informations')}</button>
+                </div>
+            </form>
         </div>
     )
 }

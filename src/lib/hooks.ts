@@ -22,6 +22,11 @@ export function usePageMeta(title: string, description?: string) {
     }, [title, description, language, pathname])
 }
 
+/** Pass as ref to a message that replaces a long form, or it would appear above the screen. */
+export function bringIntoView(element: HTMLElement | null) {
+    element?.scrollIntoView({ block: 'nearest' })
+}
+
 /** Phone, WhatsApp, email and address, as edited in the app. */
 export function useContact() {
     const { tx } = useLanguage()

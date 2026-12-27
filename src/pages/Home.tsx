@@ -77,7 +77,7 @@ export default function Home() {
 
             <section className="container section">
                 <div className="section-head">
-                    <h2>{tx('آخر السيارات التي وصلت', 'Dernières voitures arrivées')}</h2>
+                    <h2>{tx('أحدث السيارات المتوفرة', 'Dernières voitures ajoutées')}</h2>
                     <Link to="/inventory">{tx('كل السيارات المتوفرة', 'Toutes les voitures disponibles')}</Link>
                 </div>
                 <LoadState resource={stock}>

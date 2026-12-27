@@ -24,7 +24,8 @@ function toCarData(row: any): CarData {
         priceMax: Math.max(row.price_min, row.price_max),
         image: row.image,
         images: row.images || [],
-        engine: row.engine,
+        // The mark keeps "2.0L" and "4-سلندر" in reading order
+        engine: row.engine?.replace(/ (?=\d)/g, ' \u200F'),
         engineFr: row.engine_fr,
         transmission: row.transmission,
         transmissionFr: row.transmission_fr,

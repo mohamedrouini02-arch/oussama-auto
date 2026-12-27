@@ -1,7 +1,10 @@
-import { AlertCircle, CheckCircle, Clock, Package, Search, Ship, Truck } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { WhatsAppIcon } from '../components/BrandIcons'
+import { useLanguage } from '../context/LanguageContext'
+import { useContact, usePageMeta } from '../lib/hooks'
+import { whatsappLink } from '../lib/site'
 import { supabase } from '../lib/supabase'
-import './OrderTracking.css'
 
 interface OrderData {
     reference_number: string
@@ -12,197 +15,82 @@ interface OrderData {
     created_at: string
 }
 
-interface TrackingStep {
-    status: string
-    label: string
-    icon: typeof Package
-    completed: boolean
-    current: boolean
+const STOPS = [
+    { status: 'confirmed', ar: 'تم تأكيد الطلب', fr: 'Commande confirmée' },
+    { status: 'bought', ar: 'تم شراء السيارة', fr: 'Voiture achetée' },
+    { status: 'shipped', ar: 'السيارة في البحر', fr: 'Voiture en mer' },
+    { status: 'customs', ar: 'في الجمارك', fr: 'En douane' },
+    { status: 'ready', ar: 'جاهزة للاستلام', fr: 'Prête à récupérer' },
+    { status: 'delivered', ar: 'تم التسليم', fr: 'Livrée' },
+]
+
+const NOT_STARTED: Record<string, { ar: string; fr: string }> = {
+    pending: { ar: 'استلمنا طلبك وسنتصل بك لتأكيده.', fr: 'Demande reçue. Nous vous appelons pour la confirmer.' },
+    cancelled: { ar: 'هذا الطلب ملغى.', fr: 'Cette commande est annulée.' },
 }
 
 export default function OrderTracking() {
-    const [referenceNumber, setReferenceNumber] = useState('')
+    const { language, tx } = useLanguage()
+    const contact = useContact()
+    const [params] = useSearchParams()
+    const [reference, setReference] = useState(params.get('ref') ?? '')
     const [order, setOrder] = useState<OrderData | null>(null)
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState('')
+    const [state, setState] = useState<'idle' | 'searching' | 'missing' | 'failed'>('idle')
+    usePageMeta(tx('تتبع طلبك', 'Suivre ma commande'))
 
-    const statusMap: Record<string, { label: string; color: string }> = {
-        pending: { label: 'في الانتظار', color: '#f59e0b' },
-        confirmed: { label: 'مؤكد', color: '#3b82f6' },
-        bought: { label: 'تم الشراء', color: '#8b5cf6' },
-        shipped: { label: 'تم الشحن', color: '#06b6d4' },
-        customs: { label: 'في الجمارك', color: '#f97316' },
-        ready: { label: 'جاهز للاستلام', color: '#10b981' },
-        delivered: { label: 'تم التسليم', color: '#22c55e' },
-        cancelled: { label: 'ملغى', color: '#ef4444' }
-    }
-
-    const getTrackingSteps = (currentStatus: string): TrackingStep[] => {
-        const allStatuses = ['pending', 'confirmed', 'bought', 'shipped', 'customs', 'ready', 'delivered']
-        const currentIndex = allStatuses.indexOf(currentStatus)
-
-        return [
-            { status: 'pending', label: 'في الانتظار', icon: Clock, completed: currentIndex > 0, current: currentStatus === 'pending' },
-            { status: 'confirmed', label: 'مؤكد', icon: CheckCircle, completed: currentIndex > 1, current: currentStatus === 'confirmed' },
-            { status: 'bought', label: 'تم الشراء', icon: Package, completed: currentIndex > 2, current: currentStatus === 'bought' },
-            { status: 'shipped', label: 'تم الشحن', icon: Ship, completed: currentIndex > 3, current: currentStatus === 'shipped' },
-            { status: 'customs', label: 'في الجمارك', icon: AlertCircle, completed: currentIndex > 4, current: currentStatus === 'customs' },
-            { status: 'ready', label: 'جاهز للاستلام', icon: Truck, completed: currentIndex > 5, current: currentStatus === 'ready' },
-            { status: 'delivered', label: 'تم التسليم', icon: CheckCircle, completed: currentStatus === 'delivered', current: currentStatus === 'delivered' }
-        ]
-    }
-
-    const handleSearch = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!referenceNumber.trim()) return
-
-        setLoading(true)
-        setError('')
+    const search = async (event: React.FormEvent) => {
+        event.preventDefault()
+        setState('searching')
         setOrder(null)
-
-        try {
-            const { data, error: fetchError } = await supabase
-                .rpc('track_order', { p_reference: referenceNumber })
-
-            if (fetchError) throw fetchError
-            const found = (data as OrderData[] | null)?.[0]
-            if (!found) {
-                setError('لم نتمكن من العثور على طلب بهذا الرقم. تأكد من صحة رقم المرجع.')
-            } else {
-                setOrder(found)
-            }
-        } catch {
-            setError('حدث خطأ أثناء البحث. يرجى المحاولة مرة أخرى.')
-        } finally {
-            setLoading(false)
+        const { data, error } = await supabase.rpc('track_order', { p_reference: reference.trim().toUpperCase() })
+        if (error) {
+            console.error('Tracking failed:', error)
+            setState('failed')
+            return
         }
+        const found = (data as OrderData[] | null)?.[0] ?? null
+        setOrder(found)
+        setState(found ? 'idle' : 'missing')
     }
+
+    const reached = STOPS.findIndex(stop => stop.status === order?.status)
+    const note = order && NOT_STARTED[order.status]
 
     return (
-        <div className="tracking-page">
-            {/* Hero */}
-            <section className="tracking-hero">
-                <div className="tracking-hero-bg"></div>
-                <div className="container">
-                    <div className="tracking-hero-content">
-                        <span className="section-tag">تتبع الطلب</span>
-                        <h1>تتبع حالة طلبك</h1>
-                        <p>أدخل رقم المرجع للاطلاع على حالة طلبك</p>
-                    </div>
-                </div>
-            </section>
+        <div className="container section narrow">
+            <h1>{tx('تتبع طلبك', 'Suivre ma commande')}</h1>
+            <p className="page-lead">{tx('رقم المرجع ظهر لك بعد إرسال الطلب، ويبدأ بـ WA.', 'La référence vous a été donnée après la demande. Elle commence par WA.')}</p>
 
-            {/* Search Section */}
-            <section className="tracking-search section">
-                <div className="container">
-                    <form onSubmit={handleSearch} className="search-form">
-                        <div className="search-input-wrapper">
-                            <Search size={24} />
-                            <input
-                                type="text"
-                                placeholder="أدخل رقم المرجع (مثال: WA-2026-ABC123)"
-                                value={referenceNumber}
-                                onChange={e => setReferenceNumber(e.target.value)}
-                                className="tracking-input"
-                            />
-                        </div>
-                        <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
-                            {loading ? 'جاري البحث...' : 'بحث'}
-                        </button>
-                    </form>
+            <form className="tracking-search" onSubmit={search}>
+                <label className="form-label" htmlFor="tracking-reference">{tx('رقم المرجع', 'Référence')}</label>
+                <input id="tracking-reference" className="form-input" dir="ltr" autoCapitalize="characters" autoComplete="off" placeholder="WA-2026-ABC123" value={reference} onChange={event => setReference(event.target.value)} required />
+                <button type="submit" className="btn btn-primary" disabled={state === 'searching'}>{state === 'searching' ? tx('جاري البحث...', 'Recherche...') : tx('بحث', 'Rechercher')}</button>
+            </form>
 
-                    {error && (
-                        <div className="tracking-error">
-                            <AlertCircle size={20} />
-                            {error}
-                        </div>
-                    )}
-                </div>
-            </section>
+            {state === 'missing' && <p className="form-failed" role="alert">{tx('لا يوجد طلب بهذا الرقم. تأكد من الأحرف والأرقام.', 'Aucune commande avec cette référence. Vérifiez les lettres et les chiffres.')}</p>}
+            {state === 'failed' && <p className="form-failed" role="alert">{tx('تعذر البحث. تحقق من اتصالك وأعد المحاولة.', "La recherche n'a pas abouti. Vérifiez votre connexion et réessayez.")}</p>}
 
-            {/* Results */}
             {order && (
-                <section className="tracking-results section">
-                    <div className="container">
-                        <div className="results-grid">
-                            {/* Order Info */}
-                            <div className="order-info-card card">
-                                <h3>معلومات الطلب</h3>
-                                <div className="info-grid">
-                                    <div className="info-item">
-                                        <span>رقم المرجع</span>
-                                        <strong>{order.reference_number}</strong>
-                                    </div>
-                                    <div className="info-item">
-                                        <span>الاسم</span>
-                                        <strong>{order.customer_name}</strong>
-                                    </div>
-                                    <div className="info-item">
-                                        <span>السيارة</span>
-                                        <strong>{order.car_brand} {order.car_model}</strong>
-                                    </div>
-                                    <div className="info-item">
-                                        <span>تاريخ الطلب</span>
-                                        <strong>{new Date(order.created_at).toLocaleDateString('ar-DZ')}</strong>
-                                    </div>
-                                </div>
-                                <div className="current-status">
-                                    <span>الحالة الحالية</span>
-                                    <div
-                                        className="status-badge"
-                                        style={{ background: statusMap[order.status]?.color || '#6b7280' }}
-                                    >
-                                        {statusMap[order.status]?.label || order.status}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Progress Timeline */}
-                            {order.status !== 'cancelled' && <div className="progress-card card">
-                                <h3>مراحل الطلب</h3>
-                                <div className="tracking-timeline">
-                                    {getTrackingSteps(order.status).map((step, index) => (
-                                        <div
-                                            key={index}
-                                            className={`timeline-item ${step.completed ? 'completed' : ''} ${step.current ? 'current' : ''}`}
-                                        >
-                                            <div className="timeline-marker">
-                                                <step.icon size={20} />
-                                            </div>
-                                            <div className="timeline-label">{step.label}</div>
-                                            {index < 6 && <div className="timeline-line"></div>}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>}
-                        </div>
-
-                        {/* Contact CTA */}
-                        <div className="tracking-cta">
-                            <p>هل لديك استفسار؟</p>
-                            <a
-                                href={`https://wa.me/821068737079?text=مرحباً، لدي سؤال حول طلبي رقم ${order.reference_number}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn btn-primary"
-                            >
-                                تواصل معنا
-                            </a>
-                        </div>
-                    </div>
-                </section>
-            )}
-
-            {/* No Search Yet */}
-            {!order && !error && (
-                <section className="tracking-placeholder section">
-                    <div className="container">
-                        <div className="placeholder-content">
-                            <Package size={64} />
-                            <h3>أدخل رقم المرجع للبحث</h3>
-                            <p>ستجد رقم المرجع في رسالة التأكيد التي استلمتها عند تقديم الطلب</p>
-                        </div>
-                    </div>
+                <section className="panel" aria-live="polite">
+                    <h2><bdi>{order.car_brand} {order.car_model}</bdi></h2>
+                    {note && <p className="tracking-note">{tx(note.ar, note.fr)}</p>}
+                    {order.status !== 'cancelled' && (
+                        <ol className="stops">
+                            {STOPS.map((stop, index) => (
+                                <li key={stop.status} className={index <= reached ? 'is-reached' : ''} aria-current={index === reached ? 'step' : undefined}>
+                                    {tx(stop.ar, stop.fr)}
+                                </li>
+                            ))}
+                        </ol>
+                    )}
+                    <dl className="specs">
+                        <div><dt>{tx('رقم المرجع', 'Référence')}</dt><dd><bdi dir="ltr">{order.reference_number}</bdi></dd></div>
+                        <div><dt>{tx('الاسم', 'Nom')}</dt><dd><bdi>{order.customer_name}</bdi></dd></div>
+                        <div><dt>{tx('تاريخ الطلب', 'Date de la demande')}</dt><dd>{new Date(order.created_at).toLocaleDateString(language === 'ar' ? 'ar-DZ' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</dd></div>
+                    </dl>
+                    <a className="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href={whatsappLink(contact.whatsapp, tx(`السلام عليكم، لدي سؤال حول طلبي رقم ${order.reference_number}`, `Bonjour, j'ai une question sur ma commande ${order.reference_number}`))}>
+                        <WhatsAppIcon size={20} /> {tx('اسأل عن طلبك', 'Poser une question')}
+                    </a>
                 </section>
             )}
         </div>

@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { WhatsAppIcon } from '../components/BrandIcons'
 import { useLanguage } from '../context/LanguageContext'
-import { useContact, usePageMeta } from '../lib/hooks'
+import { bringIntoView, useContact, usePageMeta } from '../lib/hooks'
 import { displayPhone, SOCIAL, whatsappLink } from '../lib/site'
 import { supabase } from '../lib/supabase'
 
@@ -83,7 +83,7 @@ export default function Contact() {
                 </dl>
             </div>
             {status === 'sent' ? (
-                <div className="order-done" role="status">
+                <div className="order-done" ref={bringIntoView} role="status">
                     <h2>{tx('وصلتنا رسالتك', 'Message bien reçu')}</h2>
                     <p>{tx('سنرد عليك قريباً.', 'Nous vous répondons rapidement.')}</p>
                     <button type="button" className="link-button" onClick={() => setStatus('editing')}>{tx('إرسال رسالة أخرى', 'Envoyer un autre message')}</button>
