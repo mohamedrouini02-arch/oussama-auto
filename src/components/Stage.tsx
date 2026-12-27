@@ -31,8 +31,6 @@ export default function Stage() {
 
     useGSAP(
         () => {
-            // The floating WhatsApp button would cover the link to the car
-            ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom 70%', toggleClass: 'is-onscreen' })
             gsap.matchMedia().add(MOTION_OK, () => {
                 const section = root.current!
                 section.classList.add('is-live')
@@ -73,6 +71,8 @@ export default function Stage() {
                 }
                 return () => section.classList.remove('is-live', 'dots-light')
             })
+            // The floating WhatsApp button would cover the link to the car. Created last, because the scenes make the section taller
+            ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom 70%', toggleClass: 'is-onscreen' })
         },
         { scope: root },
     )

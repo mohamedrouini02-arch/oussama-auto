@@ -90,8 +90,8 @@ body:has(.stage.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 .voyage-pin::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 30%; background: linear-gradient(var(--sea) 30%, transparent); }
 .voyage h2, .voyage ol, .voyage .btn { z-index: 2; }
 .voyage ol { position: absolute; bottom: 106px; inset-inline: 20px; height: 170px; }
-.voyage-stage { position: absolute; inset: auto 0 0; display: grid; opacity: 0; translate: 0 30px; transition: opacity 350ms var(--ease), translate 500ms var(--ease); }
-.voyage-stage.is-current { opacity: 1; translate: 0; }
+.voyage-stage { position: absolute; inset: auto 0 0; display: grid; opacity: 0; translate: 0 30px; transition: opacity 120ms linear, translate 0s 120ms; }
+.voyage-stage.is-current { opacity: 1; translate: 0; transition: opacity 300ms 120ms var(--ease), translate 500ms 120ms var(--ease); }
 .voyage-stage strong { font-size: 1.75rem; line-height: 1.35; }
 .voyage-days { font-size: 1.25rem; }
 .voyage-days b { font-family: var(--font-wide); font-stretch: 110%; font-size: clamp(4.5rem, 21vw, 9rem); font-weight: 800; line-height: 0.95; color: var(--orange); }
