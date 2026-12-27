@@ -1,67 +1,25 @@
-/* Shared base: tokens, reset, buttons and forms.
-   The variable names are also used by the tracking, shipping and documents pages. */
+/* Shared base: tokens, reset, buttons and forms. The app uses the same values. */
 :root {
-  --ink: #17191c;
-  --paper: #f1f2f2;
-  --muted: #5b6167;
-  --line: #d9dcde;
-  --orange: #ff5f0f;
-  --orange-text: #b83a00;
-  --green: #12733f;
+  --ink: #0e1113;
+  --paper: #f3f5f6;
+  --muted: #5a636b;
+  --line: #e1e5e8;
+  --orange: #ff5a0a;
+  --orange-text: #b53c00;
+  --ice: #cfe0ea;
+  --sea: #0a3445;
+  --sun: #ffc53a;
+  --green: #0f7a43;
   --red: #b3261e;
-  --radius: 6px;
-  --font-display: 'Alexandria Variable', 'IBM Plex Sans Arabic', sans-serif;
-  --font-family: 'IBM Plex Sans Arabic', sans-serif;
-
-  --primary: var(--orange-text);
-  --accent: var(--green);
-  --dark: var(--ink);
-  --light: var(--paper);
-  --white: #fff;
-  --gray-900: var(--ink);
-  --gray-800: #25282c;
-  --gray-700: #3a3f45;
-  --gray-600: #4b5157;
-  --gray-500: var(--muted);
-  --gray-400: #757c83;
-  --gray-300: #c3c7ca;
-  --gray-200: var(--line);
-  --gray-100: #eaeced;
-  --gray-50: #f6f7f7;
-  --gradient-primary: var(--orange);
-  --gradient-dark: var(--ink);
-
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.0625rem;
-  --font-size-xl: 1.1875rem;
-  --font-size-2xl: 1.375rem;
-  --font-size-3xl: 1.625rem;
-  --font-size-4xl: 2rem;
-  --font-size-5xl: clamp(1.75rem, 5vw, 2.75rem);
-
-  --spacing-1: 0.25rem;
-  --spacing-2: 0.5rem;
-  --spacing-3: 0.75rem;
-  --spacing-4: 1rem;
-  --spacing-5: 1.25rem;
-  --spacing-6: 1.5rem;
-  --spacing-8: 2rem;
-  --spacing-10: 2.5rem;
-  --spacing-12: 3rem;
-  --spacing-16: 4rem;
-  --spacing-20: 5rem;
-
-  --radius-sm: 3px;
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
-  --radius-full: 9999px;
-  --transition-fast: 120ms ease;
-  --transition: 160ms ease;
-  --transition-slow: 240ms ease;
+  --radius: 18px;
+  --radius-large: 28px;
+  --shadow: 0 24px 60px -28px rgba(14, 17, 19, 0.35);
+  --font-family: 'Readex Pro Variable', sans-serif;
+  --font-display: var(--font-family);
+  --font-wide: 'Archivo Variable', 'Readex Pro Variable', sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition: 260ms var(--ease);
+  --header-space: 92px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,7 +28,7 @@ html { scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: var(--font-family);
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
@@ -82,11 +40,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 input, select, textarea { font: inherit; color: inherit; }
 ul, ol { list-style: none; }
 
-h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.35; text-wrap: balance; }
-h1 { font-size: var(--font-size-5xl); }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(2.125rem, 6vw, 4rem); }
 h2 { font-size: clamp(1.375rem, 3vw, 1.875rem); }
-h3 { font-size: var(--font-size-xl); }
-h4 { font-size: var(--font-size-lg); }
+h3 { font-size: 1.1875rem; }
+h4 { font-size: 1.0625rem; }
 
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 ::selection { background: var(--orange); color: var(--ink); }
@@ -97,37 +55,39 @@ h4 { font-size: var(--font-size-lg); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 8px 18px;
-  font-family: var(--font-display); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; text-align: center;
-  border: 1px solid transparent; border-radius: var(--radius);
-  transition: background-color var(--transition), border-color var(--transition);
+  min-height: 48px; padding: 8px 22px;
+  font-size: 1rem; font-weight: 600; line-height: 1.4; text-align: center;
+  border-radius: 999px;
+  transition: background-color var(--transition), color var(--transition), scale var(--transition);
 }
-.btn-lg { min-height: 52px; padding-inline: 24px; font-size: 1rem; }
-.btn-sm { min-height: 40px; padding-inline: 14px; font-size: 0.875rem; }
+.btn:active { scale: 0.96; }
+.btn-lg { min-height: 58px; padding-inline: 30px; font-size: 1.0625rem; }
+.btn-sm { min-height: 44px; padding-inline: 18px; font-size: 0.9375rem; }
 .btn-primary { background: var(--orange); color: var(--ink); }
-.btn-primary:hover { background: #ff7a35; }
-.btn-outline, .btn-secondary { border-color: #8b9197; background: #fff; color: var(--ink); }
-.btn-outline:hover, .btn-secondary:hover { border-color: var(--ink); }
-.btn-on-dark { border-color: #7d838a; color: #fff; }
-.btn-on-dark:hover { border-color: #fff; }
+.btn-primary:hover { background: #ff7631; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { background: #2a3136; }
+.btn-outline { background: #e3e8eb; color: var(--ink); }
+.btn-outline:hover { background: #d3dade; }
+.btn-glass { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.btn-glass:hover { background: rgba(255, 255, 255, 0.24); }
 .btn-whatsapp { background: var(--green); color: #fff; }
-.btn-whatsapp:hover { background: #0d5c32; }
+.btn-whatsapp:hover { background: #0b6135; }
 .btn:disabled { opacity: 0.6; cursor: progress; }
 
-.card { padding: var(--spacing-6); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
 
-.form-group { margin-bottom: var(--spacing-4); }
-.form-label { display: block; margin-bottom: 6px; font-weight: 600; }
+.form-group { margin-bottom: 1rem; }
+.form-label { display: block; margin-bottom: 8px; font-weight: 600; }
 .form-label span { font-weight: 400; color: var(--muted); }
 .form-input, .form-select, .form-textarea {
-  width: 100%; min-height: 48px; padding: 10px 14px;
-  background-color: #fff; border: 1px solid #8b9197; border-radius: var(--radius);
+  width: 100%; min-height: 56px; padding: 12px 18px;
+  background-color: #fff; border: 1.5px solid #8a949b; border-radius: var(--radius);
 }
 .form-input[dir='ltr'] { text-align: left; }
 [dir='rtl'] .form-input[dir='ltr'] { text-align: right; }
 .form-select {
   appearance: none; padding-inline-end: 38px; text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2317191c' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230e1113' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center;
 }
 [dir='rtl'] .form-select { background-position: left 14px center; }

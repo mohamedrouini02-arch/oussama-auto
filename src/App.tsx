@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-d
 import Footer from './components/Footer'
 import Header from './components/Header'
 import ScrollToTop from './components/ScrollToTop'
+import SmoothScroll from './components/SmoothScroll'
 import WhatsAppButton from './components/WhatsAppButton'
 import { LanguageProvider } from './context/LanguageContext'
 import Home from './pages/Home'
@@ -26,6 +27,7 @@ export default function App() {
         <LanguageProvider>
             <Router>
                 <ScrollToTop />
+                <SmoothScroll />
                 <Header />
                 <main>
                     <Suspense fallback={<div className="page-loading" />}>

@@ -1,11 +1,11 @@
-import '@fontsource-variable/alexandria'
-import '@fontsource/ibm-plex-sans-arabic/400.css'
-import '@fontsource/ibm-plex-sans-arabic/600.css'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/readex-pro'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import './styles/site.css'
+import './styles/home.css'
 import { rememberVisitSource } from './lib/source'
 
 rememberVisitSource()

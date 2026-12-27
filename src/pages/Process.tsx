@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Journey from '../components/Journey'
+import Voyage from '../components/Voyage'
 import { useLanguage } from '../context/LanguageContext'
 import { useContact, usePageMeta } from '../lib/hooks'
 import { whatsappLink } from '../lib/site'
@@ -17,7 +17,7 @@ export default function Process() {
     return (
         <>
             <div className="page-head container"><h1>{t('processPage.hero.title')}</h1></div>
-            <section className="section band-dark"><div className="container"><Journey /></div></section>
+            <Voyage />
             <section className="container section">
                 <ol className="steps">
                     {STEPS.map(step => (
