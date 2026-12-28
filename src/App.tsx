@@ -1,48 +1,56 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import { LanguageProvider } from './context/LanguageContext'
-import Header from './components/Header'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom'
 import Footer from './components/Footer'
+import Header from './components/Header'
+import PageScroll from './components/PageScroll'
 import WhatsAppButton from './components/WhatsAppButton'
-import ScrollToTop from './components/ScrollToTop'
+import { LanguageProvider } from './context/LanguageContext'
 import Home from './pages/Home'
-import About from './pages/About'
-import Cars from './pages/Cars'
-import CarDetails from './pages/CarDetails'
-import Process from './pages/Process'
-import OrderTracking from './pages/OrderTracking'
-import ShippingForm from './pages/ShippingForm'
-import Contact from './pages/Contact'
-import DocumentsUpload from './pages/DocumentsUpload'
-import Inventory from './pages/Inventory'
 
-function App() {
+const About = lazy(() => import('./pages/About'))
+const CarDetails = lazy(() => import('./pages/CarDetails'))
+const Cars = lazy(() => import('./pages/Cars'))
+const Contact = lazy(() => import('./pages/Contact'))
+const DocumentsUpload = lazy(() => import('./pages/DocumentsUpload'))
+const Inventory = lazy(() => import('./pages/Inventory'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const Order = lazy(() => import('./pages/Order'))
+const OrderTracking = lazy(() => import('./pages/OrderTracking'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Process = lazy(() => import('./pages/Process'))
+const ShippingForm = lazy(() => import('./pages/ShippingForm'))
+const StockDetails = lazy(() => import('./pages/StockDetails'))
+
+export default function App() {
     return (
         <LanguageProvider>
             <Router>
-                <ScrollToTop />
-                <div className="app">
-                    <Header />
-                    <main>
+                <PageScroll />
+                <Header />
+                <main>
+                    <Suspense fallback={<div className="page-loading" />}>
                         <Routes>
                             <Route path="/" element={<Home />} />
-                            <Route path="/about" element={<About />} />
+                            <Route path="/inventory" element={<Inventory />} />
+                            <Route path="/inventory/:id" element={<StockDetails />} />
+                            <Route path="/stock" element={<Navigate to="/inventory" replace />} />
                             <Route path="/cars" element={<Cars />} />
                             <Route path="/cars/:id" element={<CarDetails />} />
-                            <Route path="/inventory" element={<Inventory />} />
-                            <Route path="/stock" element={<Inventory />} />
+                            <Route path="/order" element={<Order />} />
                             <Route path="/process" element={<Process />} />
+                            <Route path="/about" element={<About />} />
+                            <Route path="/contact" element={<Contact />} />
                             <Route path="/tracking" element={<OrderTracking />} />
                             <Route path="/shipping-form" element={<ShippingForm />} />
-                            <Route path="/contact" element={<Contact />} />
                             <Route path="/documents" element={<DocumentsUpload />} />
+                            <Route path="/privacy" element={<Privacy />} />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
-                    </main>
-                    <Footer />
-                    <WhatsAppButton />
-                </div>
+                    </Suspense>
+                </main>
+                <Footer />
+                <WhatsAppButton />
             </Router>
         </LanguageProvider>
     )
 }
-
-export default App

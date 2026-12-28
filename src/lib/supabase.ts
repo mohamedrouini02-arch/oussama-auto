@@ -1,15 +1,16 @@
 import { createClient } from '@supabase/supabase-js'
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './supabaseConfig'
 
-const supabaseUrl = 'https://lfvjgeeeozvamomgpsjc.supabase.co'
-const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmdmpnZWVlb3p2YW1vbWdwc2pjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA0NzczOTAsImV4cCI6MjA4NjA1MzM5MH0.xKABxU85KN43L0lQtY6YNRWYzM1tbZr-WT-Qjgg9UAY'
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+const REFERENCE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
-// Generate reference number in format WA-YEAR-XXXXXX
+// Reference number in format WA-YEAR-XXXXXX. The customer uses it to look the order up,
+// so it must not be guessable. The 32 letters map evenly onto random bytes.
 export function generateReferenceNumber(): string {
-    const year = new Date().getFullYear()
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase()
-    return `WA-${year}-${random}`
+    const bytes = crypto.getRandomValues(new Uint8Array(6))
+    const code = Array.from(bytes, byte => REFERENCE_ALPHABET[byte % REFERENCE_ALPHABET.length]).join('')
+    return `WA-${new Date().getFullYear()}-${code}`
 }
 
 // Types for database tables
@@ -25,6 +26,7 @@ export interface Order {
     car_budget: string
     car_custom_budget?: string
     notes?: string
+    source?: string
     status: string
     created_at?: string
 }

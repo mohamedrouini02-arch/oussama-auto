@@ -284,7 +284,7 @@ const fr = {
     'processPage.faq.q1': 'Combien de temps dure le processus d\'importation complet?',
     'processPage.faq.a1': 'Le processus complet, du choix de la voiture à la livraison, prend entre 35 et 50 jours, selon la disponibilité de la voiture et les procédures d\'expédition et de douane.',
     'processPage.faq.q2': 'Quels sont les coûts d\'expédition et de douane?',
-    'processPage.faq.a2': 'Les coûts varient selon le type et la taille de la voiture. Nous vous fournirons un devis complet incluant tous les frais avant de commencer.',
+    'processPage.faq.a2': 'Les prix affichés comprennent le transport jusqu\'en Algérie, mais pas la douane, qui varie selon la voiture et son moteur. Nous vous fournirons un devis complet incluant tous les frais avant de commencer.',
     'processPage.faq.q3': 'Puis-je inspecter la voiture avant l\'achat?',
     'processPage.faq.a3': 'Oui, nous fournissons un rapport d\'inspection détaillé pour chaque voiture avec photos et vidéos. Une inspection supplémentaire par un tiers peut également être arrangée.',
     'processPage.faq.q4': 'Que faire si la voiture est défectueuse à la réception?',

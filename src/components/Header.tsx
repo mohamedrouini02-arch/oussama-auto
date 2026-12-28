@@ -1,124 +1,47 @@
-import { useState, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, Phone, ChevronDown } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
-import './Header.css'
 
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
-    const [isScrolled, setIsScrolled] = useState(false)
-    const location = useLocation()
-    const { language, setLanguage, t, isRTL } = useLanguage()
+    const { pathname } = useLocation()
+    const { language, setLanguage, tx } = useLanguage()
 
-    const navLinks = [
-        { path: '/', labelKey: 'nav.home' },
-        { path: '/cars', labelKey: 'nav.cars' },
-        { path: '/inventory', labelKey: 'nav.inventory', badge: true },
-        { path: '/about', labelKey: 'nav.about' },
-        { path: '/process', labelKey: 'nav.process' },
-        { path: '/tracking', labelKey: 'nav.tracking' },
-        { path: '/contact', labelKey: 'nav.contact' }
+    useEffect(() => setIsMenuOpen(false), [pathname])
+
+    useEffect(() => {
+        if (!isMenuOpen) return
+        const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setIsMenuOpen(false)
+        document.addEventListener('keydown', onKey)
+        return () => document.removeEventListener('keydown', onKey)
+    }, [isMenuOpen])
+
+    const links = [
+        { path: '/inventory', label: tx('السيارات المتوفرة', 'Voitures disponibles') },
+        { path: '/cars', label: tx('الموديلات والأسعار', 'Modèles et prix') },
+        { path: '/process', label: tx('كيف نعمل', 'Comment ça marche') },
+        { path: '/tracking', label: tx('تتبع طلبك', 'Suivre ma commande') },
+        { path: '/about', label: tx('من نحن', 'À propos') },
+        { path: '/contact', label: tx('تواصل معنا', 'Contact') },
     ]
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 50)
-        }
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
-
-    useEffect(() => {
-        setIsMenuOpen(false)
-    }, [location])
-
-    const handleLanguageSwitch = () => {
-        setLanguage(language === 'ar' ? 'fr' : 'ar')
-    }
-
-    // Always show header background on non-home pages
-    const isHomePage = location.pathname === '/'
-    const showBackground = isScrolled || !isHomePage
-
     return (
-        <header className={`header ${showBackground ? 'header-scrolled' : ''} ${!isRTL ? 'header-ltr' : ''}`}>
-            <div className="header-container">
-                {/* Logo */}
-                <Link to="/" className="logo">
-                    <img src="/logo.png" alt="Oussama Auto" className="logo-image" />
-                </Link>
-
-                {/* Desktop Navigation */}
-                <nav className="nav-desktop">
-                    {navLinks.map(link => (
-                        <Link
-                            key={link.path}
-                            to={link.path}
-                            className={`nav-link ${location.pathname === link.path ? 'nav-link-active' : ''}`}
-                        >
-                            {t(link.labelKey)}
-                            {link.badge && (
-                                <span className="nav-badge-pulse">
-                                    {language === 'ar' ? 'متوفر' : 'Stock'}
-                                </span>
-                            )}
-                        </Link>
-                    ))}
+        <header className="header">
+            {isMenuOpen && <div className="header-backdrop" onClick={() => setIsMenuOpen(false)} />}
+            <div className="container header-bar">
+                <Link to="/" className="header-logo"><img src="/logo.png" alt="Oussama Auto" width="500" height="141" /></Link>
+                <nav className={`header-nav ${isMenuOpen ? 'is-open' : ''}`} id="main-menu" aria-label={tx('القائمة', 'Menu')}>
+                    {links.map(link => <NavLink key={link.path} to={link.path}>{link.label}</NavLink>)}
                 </nav>
-
-                {/* Right Side Actions */}
                 <div className="header-actions">
-                    {/* Language Switcher */}
-                    <div className="language-switcher">
-                        <button
-                            className="language-btn"
-                            onClick={handleLanguageSwitch}
-                        >
-                            {language === 'ar' ? 'FR' : 'عربي'}
-                            <ChevronDown size={16} />
-                        </button>
-                    </div>
-
-                    {/* CTA Button */}
-                    <a href="tel:+213782769427" className="header-cta btn btn-primary">
-                        <Phone size={18} />
-                        <span>{language === 'ar' ? 'اتصل بنا' : 'Appelez-nous'}</span>
-                    </a>
-
-                    {/* Mobile Menu Button */}
-                    <button
-                        className="menu-toggle"
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        aria-label="Toggle menu"
-                    >
+                    <button type="button" className="header-language" lang={language === 'ar' ? 'fr' : 'ar'} onClick={() => setLanguage(language === 'ar' ? 'fr' : 'ar')}>
+                        {language === 'ar' ? 'Français' : 'العربية'}
+                    </button>
+                    <Link to="/order" className="btn btn-primary btn-sm">{tx('اطلب سيارة', 'Commander')}</Link>
+                    <button type="button" className="header-menu" onClick={() => setIsMenuOpen(open => !open)} aria-expanded={isMenuOpen} aria-controls="main-menu" aria-label={tx('القائمة', 'Menu')}>
                         {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
                     </button>
-                </div>
-            </div>
-
-            {/* Mobile Navigation */}
-            <div className={`nav-mobile ${isMenuOpen ? 'nav-mobile-open' : ''}`}>
-                <nav className="nav-mobile-links">
-                    {navLinks.map(link => (
-                        <Link
-                            key={link.path}
-                            to={link.path}
-                            className={`nav-mobile-link ${location.pathname === link.path ? 'nav-mobile-link-active' : ''}`}
-                        >
-                            <span>{t(link.labelKey)}</span>
-                            {link.badge && (
-                                <span className="nav-badge-pulse mobile">
-                                    {language === 'ar' ? 'متوفر' : 'Stock'}
-                                </span>
-                            )}
-                        </Link>
-                    ))}
-                </nav>
-                <div className="nav-mobile-footer">
-                    <a href="tel:+213782769427" className="btn btn-primary w-full">
-                        <Phone size={18} />
-                        {language === 'ar' ? 'اتصل بنا الآن' : 'Appelez maintenant'}
-                    </a>
                 </div>
             </div>
         </header>
