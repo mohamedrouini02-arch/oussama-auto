@@ -33,12 +33,15 @@ const CACHE_MS = 30 * 60_000
 const cache = new Map<string, { at: number; cars: KoreanCar[] }>()
 
 const ORDINARY_SALE = '일반'
+/** A city car sold as "van" has no rear seats, so its low price would mislead a visitor */
+const CARGO_VERSION = /(^|\s)밴(\s|$)/
 const isPlainName = (value: string) => /^[가-힣A-Za-z0-9 -]{1,30}(\([가-힣A-Za-z0-9 ]{1,20}\))?$/.test(value)
 /** Encar's query language marks a closing bracket inside a name as "_)" */
 const inQuery = (name: string) => name.replace(')', '_)')
 
 function toCar(row: SearchRow): KoreanCar | null {
     const date = Math.round(row.Year ?? 0)
+    if (CARGO_VERSION.test(row.Badge ?? '')) return null
     if (!row.Id || !row.Price || !date || (row.SellType && row.SellType !== ORDINARY_SALE)) return null
     return {
         id: String(row.Id),
@@ -49,6 +52,15 @@ function toCar(row: SearchRow): KoreanCar | null {
         fuel: row.FuelType ?? '',
         priceKrw: row.Price * 10_000,
     }
+}
+
+/** Dealers often list one car several times */
+function withoutRepeats(cars: KoreanCar[]): KoreanCar[] {
+    const seen = new Set<string>()
+    return cars.filter(car => {
+        const key = [car.name, car.year, car.month, car.mileage, car.priceKrw].join('|')
+        return !seen.has(key) && seen.add(key)
+    })
 }
 
 export interface Search {
@@ -83,7 +95,7 @@ async function fetchCars({ make, model, isKoreanMake, since }: Search, limits?: 
     const response = await fetch(`${SEARCH_URL}?${parameters}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) })
     if (!response.ok) throw new Error(`Encar answered ${response.status}`)
     const { SearchResults = [] } = (await response.json()) as { SearchResults?: SearchRow[] }
-    const cars = SearchResults.map(toCar).filter(car => car !== null)
+    const cars = withoutRepeats(SearchResults.map(toCar).filter(car => car !== null))
     cache.set(query, { at: Date.now(), cars })
     return cars
 }
