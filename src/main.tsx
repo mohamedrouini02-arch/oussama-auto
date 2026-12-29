@@ -6,6 +6,7 @@ import App from './App.tsx'
 import './index.css'
 import './styles/site.css'
 import './styles/home.css'
+import './styles/chat.css'
 import { rememberVisitSource } from './lib/source'
 
 rememberVisitSource()
