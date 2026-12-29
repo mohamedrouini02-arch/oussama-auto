@@ -11,7 +11,8 @@ export const config = { maxDuration: 60 }
 
 /** Billed through the Vercel account, so there is no separate AI key to look after. */
 const AI_GATEWAY = 'https://ai-gateway.vercel.sh'
-const MODEL = process.env.CHAT_MODEL || 'anthropic/claude-opus-5.6'
+/** The second model answers when the first one is unavailable */
+const MODELS = [process.env.CHAT_MODEL || 'anthropic/claude-opus-5.6', 'anthropic/claude-sonnet-5.6']
 const MAX_REPLY = 6000
 
 interface ModelRow {
@@ -127,7 +128,7 @@ export async function POST(request: Request): Promise<Response> {
                 }
             }
             try {
-                await answer(client, MODEL, turns, { ...context, send })
+                await answer(client, MODELS, turns, { ...context, send })
             } catch (error) {
                 console.error('Chat answer failed:', error)
                 send({ type: 'error', reason: 'failed' })

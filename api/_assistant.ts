@@ -1,4 +1,4 @@
-import type Anthropic from '@anthropic-ai/sdk'
+import Anthropic from '@anthropic-ai/sdk'
 import { formatNumber, normalizePhone, toMillions } from '../src/lib/format.js'
 import type { ChatEvent, ChatTurn, SavedRequest } from '../src/lib/chatEvents.js'
 import { stockName, type StockCar } from '../src/lib/stock.js'
@@ -254,16 +254,24 @@ async function saveRequest(input: Input, context: ChatContext, visitorText: stri
     return `Saved. Reference: ${saved.reference}`
 }
 
-/** Answers the last message, sending text and cards to the visitor as they are ready. */
-export async function answer(client: Anthropic, model: string, turns: ChatTurn[], context: ChatContext): Promise<void> {
+/** The model is refused, too busy or down, so another one may still answer. */
+const isUnavailable = (error: unknown) =>
+    error instanceof Anthropic.APIError && (error.status === undefined || [403, 404, 408, 429].includes(error.status) || error.status >= 500)
+
+/**
+ * Answers the last message, sending text and cards to the visitor as they are ready.
+ * When a model is unavailable, the next one in the list takes over.
+ */
+export async function answer(client: Anthropic, models: string[], turns: ChatTurn[], context: ChatContext): Promise<void> {
     const messages: Anthropic.MessageParam[] = turns.map(turn => ({ role: turn.role, content: turn.text }))
     const visitorText = turns.filter(turn => turn.role === 'user').map(turn => turn.text).join('\n')
     let requestSaved = false
     let hasText = false
+    let current = 0
 
-    for (let round = 0; round < MAX_ROUNDS; round++) {
+    const nextReply = async (): Promise<Anthropic.Message> => {
         const stream = client.messages.stream({
-            model,
+            model: models[current],
             max_tokens: 4000,
             output_config: { effort: 'low' },
             system: [
@@ -274,12 +282,26 @@ export async function answer(client: Anthropic, model: string, turns: ChatTurn[]
             messages,
         })
         let startsNewText = hasText
+        let isStarted = false
         stream.on('text', delta => {
             context.send({ type: 'text', text: startsNewText ? `\n\n${delta}` : delta })
             startsNewText = false
+            isStarted = true
             hasText = true
         })
-        const reply = await stream.finalMessage()
+        try {
+            return await stream.finalMessage()
+        } catch (error) {
+            // Text the visitor already sees cannot be taken back
+            if (isStarted || current + 1 >= models.length || !isUnavailable(error)) throw error
+            console.warn(`${models[current]} is unavailable, using ${models[current + 1]}:`, (error as Error).message)
+            current++
+            return nextReply()
+        }
+    }
+
+    for (let round = 0; round < MAX_ROUNDS; round++) {
+        const reply = await nextReply()
         if (reply.stop_reason !== 'tool_use') {
             if (reply.stop_reason === 'end_turn' && hasText) return
             throw new Error(`Assistant stopped: ${reply.stop_reason}`)
