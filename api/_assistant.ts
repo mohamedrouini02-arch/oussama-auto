@@ -99,7 +99,7 @@ Prices
 - Use only prices from the lists below or from the tools. Never calculate one yourself.
 - A price is an estimate for today: it moves with the exchange rate, and the team confirms it before any payment.
 - You do not have the exchange rate or a cost breakdown. If someone asks, say the total covers the car, shipping and our service, and that the team can explain it.
-- When a tool returns a customs estimate, give it as an estimate, separate from the price. Without one, say the team can estimate it. Never guess customs.
+- When a car below or a tool comes with a customs estimate, give it as an estimate, separate from the price. Without one, say the team can estimate it. Never guess customs.
 
 Cars that are not in the lists
 - We can buy any suitable car on the Korean market. Search with search_korean_cars, and say these cars are for sale in Korea today, not in our stock, and can be sold at any time.
@@ -125,6 +125,11 @@ Limits
 
 const priceText = (dinars: number) => `${toMillions(dinars)} million centimes (${formatNumber(dinars)} DZD)`
 
+function customsNote(car: string): string {
+    const customs = customsOf(car)
+    return customs ? `customs estimate ${toMillions(customs.min)} to ${toMillions(customs.max)} million centimes` : ''
+}
+
 function stockLine(car: StockCar): string {
     const facts = [
         `${stockName(car)} ${car.trim}`.trim(),
@@ -134,6 +139,7 @@ function stockLine(car: StockCar): string {
         car.energy,
         car.status,
         car.price === null ? 'price on request' : priceText(car.price),
+        customsNote(`${stockName(car)} ${car.trim} ${car.energy}`),
         `/inventory/${car.id}`,
     ]
     return `- ${facts.filter(Boolean).join(', ')}`
@@ -148,7 +154,11 @@ function catalogue({ stock, models, today }: ChatContext): string {
         ...(unsold.length ? unsold.map(stockLine) : ['- none at the moment']),
         '',
         'Models we often import, with the usual price range depending on year, trim and mileage:',
-        ...models.map(model => `- ${model.name} ${model.years}: ${toMillions(model.min)} to ${toMillions(model.max)} million centimes, /cars/${model.slug}`),
+        ...models.map(model =>
+            [`- ${model.name} ${model.years}: ${toMillions(model.min)} to ${toMillions(model.max)} million centimes`, customsNote(model.name), `/cars/${model.slug}`]
+                .filter(Boolean)
+                .join(', '),
+        ),
     ].join('\n')
 }
 
