@@ -1,7 +1,8 @@
-import { MAX_TURNS, type ChatEvent, type ChatTurn, type SavedRequest } from './chatEvents'
+import { MAX_TURNS, type ChatEvent, type ChatTurn, type Quote, type SavedRequest } from './chatEvents'
+import { toMillions } from './format'
 
 export interface ChatMessage extends ChatTurn {
-    quotes: { car: string; dinars: number }[]
+    quotes: Quote[]
     request?: SavedRequest
 }
 
@@ -23,11 +24,14 @@ export function saveChat(messages: ChatMessage[]): void {
     }
 }
 
+const cardNote = ({ car, dinars, mileage, listing }: Quote) =>
+    `[Card: ${car}, ${toMillions(dinars)} million centimes${mileage === null ? '' : `, ${mileage} km`}${listing ? `, Encar number ${listing}` : ''}]`
+
 /** The latest turns, starting with a question. */
 function toTurns(messages: ChatMessage[]): ChatTurn[] {
     const recent = messages.slice(-(MAX_TURNS - 1))
     const start = recent.findIndex(message => message.role === 'user')
-    return recent.slice(start).map(({ role, text }) => ({ role, text }))
+    return recent.slice(start).map(({ role, text, quotes }) => ({ role, text: [...quotes.map(cardNote), text].join('\n').trim() }))
 }
 
 export class ChatError extends Error {

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { ask, ChatError, loadChat, saveChat, type ChatMessage } from '../lib/chat'
 import { MAX_QUESTION, type ChatEvent } from '../lib/chatEvents'
+import { formatNumber, toMillions } from '../lib/format'
 import { useContact } from '../lib/hooks'
 import { notifyTeam } from '../lib/notifyTeam'
 import { whatsappLink } from '../lib/site'
@@ -12,7 +13,7 @@ import Price from './Price'
 
 function withEvent(message: ChatMessage, event: ChatEvent): ChatMessage {
     if (event.type === 'text') return { ...message, text: message.text + event.text }
-    if (event.type === 'quote') return { ...message, quotes: [...message.quotes, { car: event.car, dinars: event.dinars }] }
+    if (event.type === 'quote') return { ...message, quotes: [...message.quotes, event] }
     if (event.type === 'request') return { ...message, request: event.request }
     return message
 }
@@ -123,7 +124,16 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                         {message.quotes.map((quote, position) => (
                             <div key={position} className="chat-quote">
                                 <h3><bdi>{quote.car}</bdi></h3>
+                                {quote.mileage !== null && <p><bdi>{formatNumber(quote.mileage)}</bdi> {tx('كم', 'km')}</p>}
                                 <Price amount={quote.dinars} size="large" />
+                                {quote.customs && (
+                                    <p className="chat-customs">
+                                        {tx('الجمارك تقريباً: ', 'Douane estimée : ')}
+                                        <bdi>{toMillions(quote.customs.min)}</bdi>
+                                        {quote.customs.max > quote.customs.min && <>{tx(' إلى ', ' à ')}<bdi>{toMillions(quote.customs.max)}</bdi></>}
+                                        {tx(' مليون سنتيم', ' millions')}
+                                    </p>
+                                )}
                             </div>
                         ))}
                         {message.text && <p className="chat-bubble" dir="auto"><ChatText text={message.text} onLeave={onClose} /></p>}

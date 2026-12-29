@@ -28,6 +28,7 @@ interface Opening {
     allowed: boolean
     dzd_per_usdt?: string
     krw_per_usdt?: string
+    korea_costs_krw?: string | null
 }
 
 function readTurns(body: unknown): ChatTurn[] | null {
@@ -100,7 +101,11 @@ export async function POST(request: Request): Promise<Response> {
         client = new Anthropic({ baseURL: AI_GATEWAY, apiKey: process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken()), timeout: 45_000, maxRetries: 1 })
         context = {
             ...(await loadCars()),
-            rates: { dzdPerUsdt: Number(opening.dzd_per_usdt) || 0, krwPerUsdt: Number(opening.krw_per_usdt) || 0 },
+            rates: {
+                dzdPerUsdt: Number(opening.dzd_per_usdt) || 0,
+                krwPerUsdt: Number(opening.krw_per_usdt) || 0,
+                koreaCostsKrw: opening.korea_costs_krw ? Number(opening.korea_costs_krw) : null,
+            },
             saveRequest,
             today: new Date(),
         }

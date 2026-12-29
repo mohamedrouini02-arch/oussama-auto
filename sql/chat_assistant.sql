@@ -61,7 +61,8 @@ begin
     return json_build_object(
         'allowed', from_everyone <= access.daily_limit,
         'dzd_per_usdt', (select value from public.settings where key = 'exchange_rate_dzd_usdt'),
-        'krw_per_usdt', (select value from public.settings where key = 'exchange_rate_usdt_krw')
+        'krw_per_usdt', (select value from public.settings where key = 'exchange_rate_usdt_krw'),
+        'korea_costs_krw', (select value from public.settings where key = 'korea_costs_krw')
     );
 end;
 $$;
