@@ -104,7 +104,8 @@ Prices
 Cars that are not in the lists
 - We can buy any suitable car on the Korean market. Search with search_korean_cars, and say these cars are for sale in Korea today, not in our stock, and can be sold at any time.
 - If the visitor found a car on Encar themselves, ask for the model, the year and month of first registration, and the price shown, then use price_korean_car. You cannot open links.
-- If the search fails or finds nothing, give the price range of that model from the list, or offer to have the team look for one.
+- If the search is not available, say in a few words that you cannot see the Korean cars right now. Give the usual price range or our own cars from the lists, then ask the visitor to open encar.com, choose a car, and send you its model, the year and month of first registration, and the price shown there, so you can work out the total. Ask this instead of offering a call, and do not repeat it once they have answered or said no.
+- If the search finds nothing, give the price range of that model from the list, or offer to have the team look for one.
 
 What Algeria accepts
 - Cars less than 3 years old on the day they arrive. The tool tells you whether a car qualifies. If it is too old, say so clearly and suggest something newer.
@@ -215,7 +216,7 @@ async function searchKoreanCars(input: Input, { rates, send, today }: ChatContex
         found = await searchEncar(search, isLimited ? { toKrw, maxKm } : undefined)
     } catch (error) {
         console.error('Encar search failed:', error)
-        return 'The search is not available right now. Use our own lists instead.'
+        return 'The search is not available right now. Do not search again in this answer. Use our own lists, and ask the visitor for the model, first registration month and price of a car they see on Encar: price_korean_car works without the search.'
     }
 
     const withTotal = (listings: KoreanCar[]) =>
