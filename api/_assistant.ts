@@ -2,8 +2,8 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { formatNumber, normalizePhone, toMillions } from '../src/lib/format.js'
 import type { ChatEvent, ChatTurn, SavedRequest } from '../src/lib/chatEvents.js'
 import { stockName, type StockCar } from '../src/lib/stock.js'
-import { searchEncar, withoutOddPrices, type KoreanCar } from './_encar.js'
-import { ageOf, bodyOf, customsOf, MONTHS_ON_THE_WAY, quote, type Body, type Rates } from './_quote.js'
+import { searchEncar, type KoreanCar } from './_encar.js'
+import { ageOf, bodyOf, customsOf, largestKrw, MONTHS_ON_THE_WAY, quote, type Body, type Rates } from './_quote.js'
 
 export interface ModelRange {
     slug: string
@@ -196,23 +196,29 @@ async function searchKoreanCars(input: Input, { rates, send, today }: ChatContex
     const maxTotal = Number(input.max_total_millions) * 10_000 || Infinity
     const maxKm = Number(input.max_km) || Infinity
 
-    let listings: KoreanCar[]
+    const search = { make: text(input, 'make_ko', 40), model: text(input, 'model_ko', 30), isKoreanMake: input.korean_make !== false, since }
+    const isLimited = maxTotal < Infinity || maxKm < Infinity
+    const toKrw = maxTotal < Infinity ? largestKrw(maxTotal, body, rates) : Infinity
+
+    let found: Awaited<ReturnType<typeof searchEncar>>
     try {
-        listings = await searchEncar(text(input, 'make_ko', 30), text(input, 'model_ko', 30), input.korean_make !== false, since)
+        found = await searchEncar(search, isLimited ? { toKrw, maxKm } : undefined)
     } catch (error) {
         console.error('Encar search failed:', error)
         return 'The search is not available right now. Use our own lists instead.'
     }
 
-    const priced = withoutOddPrices(listings).flatMap(listing => {
-        const result = quote(listing.priceKrw, body, rates)
-        return result.ok ? [{ ...listing, dinars: result.dinars }] : []
-    })
-    if (listings.length && !priced.length) return 'Cars were found but their price cannot be calculated right now. Offer to take a request or WhatsApp.'
-    const matching = priced.filter(listing => listing.dinars <= maxTotal && listing.mileage <= maxKm)
-    if (!matching.length) {
-        return priced.length ? `Nothing fits these limits. The cheapest one found is ${priceText(priced[0].dinars)}.` : 'No car of this model young enough was found. Check the Korean names once, then use our own lists.'
-    }
+    const withTotal = (listings: KoreanCar[]) =>
+        listings.flatMap(listing => {
+            const result = quote(listing.priceKrw, body, rates)
+            return result.ok ? [{ ...listing, dinars: result.dinars }] : []
+        })
+    const usual = withTotal(found.usual)
+    const matching = withTotal(found.matching)
+    if (!found.usual.length) return 'No car of this model young enough was found. Check the Korean names once, then use our own lists.'
+    if (!usual.length) return 'Cars were found but their price cannot be calculated right now. Offer to take a request or WhatsApp.'
+    const middle = priceText(usual[Math.floor(usual.length / 2)].dinars)
+    if (!matching.length) return `Nothing fits these limits. The usual price of this model is around ${middle}.`
 
     const customs = customsOf(car)
     const shown = matching.slice(0, CARS_SHOWN)
@@ -220,9 +226,9 @@ async function searchKoreanCars(input: Input, { rates, send, today }: ChatContex
         send({ type: 'quote', car: `${car} ${listing.year}`, dinars: listing.dinars, customs, mileage: listing.mileage, listing: listing.id })
     }
     return [
-        `${matching.length} found among the newest listings. The visitor sees the ${shown.length} cheapest on cards, shipping included and customs excluded:`,
+        `The visitor sees the ${shown.length} cheapest on cards, shipping included and customs excluded:`,
         ...shown.map(listing => `- ${listing.name}, first registered ${listing.month}/${listing.year}, ${formatNumber(listing.mileage)} km, ${listing.fuel}, ${priceText(listing.dinars)}, Encar number ${listing.id} (for the team's notes only)`),
-        `The dearest is ${priceText(matching[matching.length - 1].dinars)}. ${customsLine(customs)}`,
+        `The usual price of this model is around ${middle}. ${customsLine(customs)}`,
         'Do not repeat every card. Condition and accidents are not checked yet: the team does that before buying.',
     ].join('\n')
 }

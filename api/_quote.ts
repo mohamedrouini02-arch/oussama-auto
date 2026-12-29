@@ -59,6 +59,12 @@ export function customsOf(model: string): { min: number; max: number } | null {
     return known ? { min: known[1] * 10_000, max: known[2] * 10_000 } : null
 }
 
+/** The dearest Korean price that keeps the total within a budget in dinars */
+export function largestKrw(dinars: number, body: Body, rates: Rates): number {
+    if (body === 'other' || rates.koreaCostsKrw === null || !(rates.dzdPerUsdt > 0)) return 0
+    return Math.max(0, (dinars / rates.dzdPerUsdt - SHIPPING_USD[body] - PROFIT_USD) * rates.krwPerUsdt - rates.koreaCostsKrw)
+}
+
 export type Age = 'allowed' | 'check_date' | 'too_old'
 
 /** Algeria accepts cars under 3 years old on arrival, and the car spends about 2 months on the way. */
