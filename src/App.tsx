@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom'
+import ChatButton from './components/ChatButton'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import PageScroll from './components/PageScroll'
@@ -50,6 +51,7 @@ export default function App() {
                 </main>
                 <Footer />
                 <WhatsAppButton />
+                <ChatButton />
             </Router>
         </LanguageProvider>
     )

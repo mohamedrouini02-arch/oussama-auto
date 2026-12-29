@@ -1,4 +1,3 @@
-import emailjs from '@emailjs/browser'
 import { CheckCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,14 +7,12 @@ import { wilayas } from '../data/wilayas'
 import { bandForPrice, BUDGET_BANDS } from '../lib/budget'
 import { formatNumber, normalizePhone } from '../lib/format'
 import { bringIntoView, useContact } from '../lib/hooks'
+import { notifyTeam } from '../lib/notifyTeam'
+import { generateReferenceNumber } from '../lib/reference'
 import { SITE_URL, whatsappLink } from '../lib/site'
 import { orderSource } from '../lib/source'
 import { stockName, type StockCar } from '../lib/stock'
-import { generateReferenceNumber, supabase } from '../lib/supabase'
-
-const EMAILJS_SERVICE_ID = 'service_d87hn7i'
-const EMAILJS_TEMPLATE_ID = 'template_iftksee'
-const EMAILJS_PUBLIC_KEY = 'v00jNbJkzIBI1HQyE'
+import { supabase } from '../lib/supabase'
 
 /** Values already used by earlier orders, so the app keeps grouping them together */
 const OTHER_CAR = { brand: 'أخرى', model: 'حدد الموديل في الملاحظات' }
@@ -115,25 +112,17 @@ export default function OrderForm({ modelId, stockCar }: OrderFormProps) {
         setStatus('editing')
         setForm(EMPTY)
 
-        // The order is saved at this point. The email only alerts the team.
-        emailjs
-            .send(
-                EMAILJS_SERVICE_ID,
-                EMAILJS_TEMPLATE_ID,
-                {
-                    reference: newReference,
-                    from_name: form.name.trim(),
-                    phone,
-                    customer_email: form.email.trim() || 'غير محدد',
-                    wilaya: form.wilaya,
-                    car_brand: car.brand,
-                    car_model: car.model,
-                    budget: budget || 'غير محددة',
-                    notes: notes || 'لا توجد ملاحظات',
-                },
-                EMAILJS_PUBLIC_KEY,
-            )
-            .catch(emailError => console.error('Email notification failed:', emailError))
+        notifyTeam({
+            reference: newReference,
+            name: form.name.trim(),
+            phone,
+            email: form.email.trim(),
+            wilaya: form.wilaya,
+            brand: car.brand,
+            model: car.model,
+            budget,
+            notes,
+        })
     }
 
     if (reference) {
