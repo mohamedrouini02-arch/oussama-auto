@@ -35,6 +35,7 @@ export function useContact() {
     return {
         phones: [pick('phone'), pick('phone2')].map(phone => phone.replace(/[^\d+]/g, '')),
         whatsapp: pick('whatsapp'),
+        whatsappKorea: pick('whatsapp_korea'),
         email: pick('email'),
         address: tx(pick('address_ar'), pick('address_fr')),
     }

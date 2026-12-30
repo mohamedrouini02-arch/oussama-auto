@@ -10,6 +10,7 @@ import { readPhoto, type Photo } from '../lib/photo'
 import { whatsappLink } from '../lib/site'
 import { WhatsAppIcon } from './BrandIcons'
 import ChatText from './ChatText'
+import ContinueOnWhatsApp from './ContinueOnWhatsApp'
 import Price from './Price'
 
 function withEvent(message: ChatMessage, event: ChatEvent): ChatMessage {
@@ -171,7 +172,10 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                             </div>
                         ))}
                         {message.request && (
-                            <p className="chat-saved"><CheckCircle size={20} aria-hidden="true" /> {tx('وصل طلبك', 'Demande reçue')} <bdi dir="ltr">{message.request.reference}</bdi></p>
+                            <>
+                                <p className="chat-saved"><CheckCircle size={20} aria-hidden="true" /> {tx('وصل طلبك', 'Demande reçue')} <bdi dir="ltr">{message.request.reference}</bdi></p>
+                                <ContinueOnWhatsApp reference={message.request.reference} car={message.request.car} />
+                            </>
                         )}
                     </div>
                 ))}

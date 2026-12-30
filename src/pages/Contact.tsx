@@ -1,8 +1,9 @@
 import emailjs from '@emailjs/browser'
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { Mail, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { WhatsAppIcon } from '../components/BrandIcons'
 import PageHead from '../components/PageHead'
+import PhoneActions from '../components/PhoneActions'
 import { useLanguage } from '../context/LanguageContext'
 import { bringIntoView, useContact, usePageMeta } from '../lib/hooks'
 import { displayPhone, SOCIAL, whatsappLink } from '../lib/site'
@@ -48,8 +49,7 @@ export default function Contact() {
     }
 
     const channels = [
-        { href: whatsappLink(contact.whatsapp), Icon: WhatsAppIcon, label: tx('واتساب', 'WhatsApp'), value: contact.whatsapp, ltr: true },
-        ...contact.phones.map(phone => ({ href: `tel:${phone}`, Icon: Phone, label: tx('الهاتف', 'Téléphone'), value: displayPhone(phone), ltr: true })),
+        { href: whatsappLink(contact.whatsappKorea), Icon: WhatsAppIcon, label: tx('واتساب كوريا', 'WhatsApp Corée'), value: contact.whatsappKorea, ltr: true },
         { href: `mailto:${contact.email}`, Icon: Mail, label: tx('البريد الإلكتروني', 'Email'), value: contact.email, ltr: true },
         { href: SOCIAL.map, Icon: MapPin, label: tx('العنوان', 'Adresse'), value: contact.address, ltr: false },
     ]
@@ -70,6 +70,12 @@ export default function Contact() {
         <div className="container order-layout lifted">
             <div>
                 <ul className="channels">
+                    {contact.phones.map(phone => (
+                        <li key={phone} className="channel-phone">
+                            <strong><bdi dir="ltr">{displayPhone(phone)}</bdi></strong>
+                            <PhoneActions phone={phone} />
+                        </li>
+                    ))}
                     {channels.map(({ href, Icon, label, value, ltr }) => (
                         <li key={href}>
                             <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>

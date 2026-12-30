@@ -234,15 +234,19 @@ main { padding-top: var(--header-space); }
 .prose h2 { margin-block: 26px 6px; font-size: 1.25rem; }
 .prose a { color: var(--orange-text); text-decoration: underline; }
 .channels { display: grid; gap: 8px; }
-.channels a { display: grid; grid-template-columns: 24px auto 1fr; align-items: center; gap: 12px; padding: 20px 22px; background: #fff; border-radius: var(--radius-large); transition: background-color var(--transition), color var(--transition); }
-.channels li:first-child a { background: var(--green); color: #fff; }
-.channels a:hover { background: var(--ink); color: #fff; }
+.channels li > a { display: grid; grid-template-columns: 24px auto 1fr; align-items: center; gap: 12px; padding: 20px 22px; background: #fff; border-radius: var(--radius-large); transition: background-color var(--transition), color var(--transition); }
+.channels li > a:hover { background: var(--ink); color: #fff; }
+.channel-phone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; background: #fff; border-radius: var(--radius-large); }
+.channels .channel-phone strong { font-size: 1.25rem; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .channels strong { text-align: end; font-size: clamp(0.875rem, 3.7vw, 1rem); overflow-wrap: anywhere; }
 .channels span { white-space: nowrap; }
 @media (max-width: 480px) {
-  .channels a { grid-template-columns: 24px 1fr; gap: 0 14px; }
-  .channels svg { grid-row: 1 / span 2; }
+  .channels li > a { grid-template-columns: 24px 1fr; gap: 0 14px; }
+  .channels li > a svg { grid-row: 1 / span 2; }
   .channels strong { grid-column: 2; text-align: start; font-size: 1.0625rem; }
+  .channel-phone .phone-actions { width: 100%; }
+  .channel-phone .btn { flex: 1 1 auto; padding-inline: 10px; }
 }
 .hours-title { margin-top: 28px; font-size: 1.125rem; }
 
@@ -300,7 +304,10 @@ main { padding-top: var(--header-space); }
 .footer-logo { width: 150px; margin-bottom: 12px; }
 .footer h2 { margin-bottom: 6px; font-size: 1rem; color: #fff; }
 .footer-grid a { display: block; padding-block: 5px; }
-.footer a:hover { color: var(--orange); }
+.footer a:not(.btn):hover { color: var(--orange); }
+.footer-phone { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-block: 6px 12px; }
+.footer-phone bdi { font-weight: 600; color: #fff; }
+.footer-phone .btn { display: inline-flex; padding: 6px 12px; }
 .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 28px; }
 .footer-social { display: flex; margin-inline-start: auto; }
 .footer-social a { display: grid; place-items: center; width: 44px; height: 44px; }

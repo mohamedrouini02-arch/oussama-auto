@@ -35,7 +35,7 @@ body:has(.is-onscreen) .chat-open { visibility: hidden; opacity: 0; }
 .chat-search a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 12px; font-weight: 600; color: var(--ink); background: var(--sun); border-radius: 999px; transition: background-color var(--transition); }
 .chat-search a:hover { background: #ffd36b; }
 .chat-photo { max-width: 60%; max-height: 220px; border-radius: 22px; border-end-end-radius: 6px; }
-.chat-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; font-weight: 600; color: #fff; background: var(--green); border-radius: 22px; }
+.chat-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; font-weight: 600; color: var(--green); background: #fff; border-radius: 22px; }
 .chat-failed { padding: 11px 16px; color: var(--red); background: #fff; border-radius: 22px; }
 .chat-failed a { font-weight: 600; text-decoration: underline; }
 

@@ -4,14 +4,13 @@ export const SITE_URL = 'https://oussamaauto.com'
 export const DEFAULT_CONTACT = {
     phone: '+213782769427',
     phone2: '+213557060478',
-    whatsapp: '+821068737079',
+    /** Orders and every general WhatsApp button */
+    whatsapp: '+213557060478',
+    whatsapp_korea: '+821068737079',
     email: 'info@oussamaauto.com',
     address_ar: 'الميلية، جيجل، الجزائر',
     address_fr: 'El Milia, Jijel, Algérie',
 }
-
-/** Questions about a car in stock go to the sales line in Algeria. */
-export const STOCK_WHATSAPP = '+213782769427'
 
 export const SOCIAL = {
     tiktok: 'https://www.tiktok.com/@oussama..auto',
