@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { formatNumber, normalizePhone, toMillions } from '../src/lib/format.js'
 import type { ChatEvent, ChatTurn, SavedRequest } from '../src/lib/chatEvents.js'
+import { DEFAULT_CONTACT, displayPhone } from '../src/lib/site.js'
 import { stockName, type StockCar } from '../src/lib/stock.js'
 import { encarSearchLink } from './_encar.js'
 import { ageOf, bodyOf, customsOf, largestKrw, MONTHS_ON_THE_WAY, quote, type Body, type Rates } from './_quote.js'
@@ -124,6 +125,7 @@ What Algeria accepts
 How buying works
 - The customer chooses the model and budget, we send offers with real photos and video, they pay a deposit at our office and the rest a few days later, and the car is shipped to Djen Djen, usually in about a month. They can follow their order on [this page](/tracking).
 - Main office: El Milia, Jijel. WhatsApp is a button at the top of this chat.
+- Phone numbers, both for calls and WhatsApp: ${displayPhone(DEFAULT_CONTACT.phone2)} for orders, and ${displayPhone(DEFAULT_CONTACT.phone)}.
 
 Passing a visitor to the team
 - When someone is seriously interested, offer once to have the team call them, and ask for their name and phone number. Do not insist.

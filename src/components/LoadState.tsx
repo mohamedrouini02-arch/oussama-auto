@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import type { Loadable } from '../data/api'
-import { STOCK_WHATSAPP, whatsappLink } from '../lib/site'
+import { useContact } from '../lib/hooks'
+import { whatsappLink } from '../lib/site'
 
 interface LoadStateProps<T> {
     resource: Loadable<T>
@@ -11,6 +12,7 @@ interface LoadStateProps<T> {
 /** Shows placeholders while loading, and a way forward when loading fails. */
 export default function LoadState<T>({ resource, children }: LoadStateProps<T>) {
     const { tx } = useLanguage()
+    const { whatsapp } = useContact()
     if (resource.data !== null) return <>{children(resource.data)}</>
     if (!resource.failed) {
         return (
@@ -25,7 +27,7 @@ export default function LoadState<T>({ resource, children }: LoadStateProps<T>) 
             <p>{tx('تحقق من اتصالك بالإنترنت ثم أعد المحاولة، أو راسلنا على واتساب ونرسل لك القائمة.', 'Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp pour recevoir la liste.')}</p>
             <div className="actions">
                 <button type="button" className="btn btn-primary" onClick={resource.retry}>{tx('إعادة المحاولة', 'Réessayer')}</button>
-                <a className="btn btn-outline" href={whatsappLink(STOCK_WHATSAPP)} target="_blank" rel="noopener noreferrer">{tx('واتساب', 'WhatsApp')}</a>
+                <a className="btn btn-outline" href={whatsappLink(whatsapp)} target="_blank" rel="noopener noreferrer">{tx('واتساب', 'WhatsApp')}</a>
             </div>
         </div>
     )
