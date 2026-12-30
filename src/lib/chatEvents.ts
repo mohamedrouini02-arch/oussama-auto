@@ -2,6 +2,7 @@
 export type ChatEvent =
     | { type: 'text'; text: string }
     | ({ type: 'quote' } & Quote)
+    | ({ type: 'search' } & SearchLink)
     | { type: 'request'; request: SavedRequest }
     | { type: 'error'; reason: 'busy' | 'failed' }
 
@@ -17,6 +18,12 @@ export interface Quote {
     listing: string | null
 }
 
+/** Opens Encar on the cars someone asked about */
+export interface SearchLink {
+    car: string
+    url: string
+}
+
 export interface SavedRequest {
     reference: string
     name: string
@@ -30,7 +37,11 @@ export interface SavedRequest {
 export interface ChatTurn {
     role: 'user' | 'assistant'
     text: string
+    /** A JPEG in base64, only with the newest question */
+    photo?: string
 }
 
 export const MAX_QUESTION = 1000
+/** Characters of base64, about 1.5 MB of picture */
+export const MAX_PHOTO = 2_000_000
 export const MAX_TURNS = 24
