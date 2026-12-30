@@ -1,8 +1,11 @@
-import { MAX_TURNS, type ChatEvent, type ChatTurn, type Quote, type SavedRequest } from './chatEvents'
+import { MAX_TURNS, type ChatEvent, type ChatTurn, type Quote, type SavedRequest, type SearchLink } from './chatEvents'
 import { toMillions } from './format'
 
 export interface ChatMessage extends ChatTurn {
     quotes: Quote[]
+    searches?: SearchLink[]
+    /** Small copy of the picture sent with a question */
+    thumbnail?: string
     request?: SavedRequest
 }
 
@@ -27,11 +30,18 @@ export function saveChat(messages: ChatMessage[]): void {
 const cardNote = ({ car, dinars, mileage, listing }: Quote) =>
     `[Card: ${car}, ${toMillions(dinars)} million centimes${mileage === null ? '' : `, ${mileage} km`}${listing ? `, Encar number ${listing}` : ''}]`
 
+/** What the assistant is told about the cards, buttons and pictures of a message. */
+const notesOf = ({ quotes, searches = [], thumbnail }: ChatMessage) => [
+    ...quotes.map(cardNote),
+    ...searches.map(({ car }) => `[Button: Encar search for ${car}]`),
+    ...(thumbnail ? ['[Picture sent by the visitor]'] : []),
+]
+
 /** The latest turns, starting with a question. */
 function toTurns(messages: ChatMessage[]): ChatTurn[] {
     const recent = messages.slice(-(MAX_TURNS - 1))
     const start = recent.findIndex(message => message.role === 'user')
-    return recent.slice(start).map(({ role, text, quotes }) => ({ role, text: [...quotes.map(cardNote), text].join('\n').trim() }))
+    return recent.slice(start).map(message => ({ role: message.role, text: [...notesOf(message), message.text].join('\n').trim() }))
 }
 
 export class ChatError extends Error {
@@ -40,11 +50,14 @@ export class ChatError extends Error {
     }
 }
 
-export async function ask(messages: ChatMessage[], onEvent: (event: ChatEvent) => void, signal: AbortSignal): Promise<void> {
+/** The full picture goes out once, with the question it belongs to. */
+export async function ask(messages: ChatMessage[], photo: string | undefined, onEvent: (event: ChatEvent) => void, signal: AbortSignal): Promise<void> {
+    const turns = toTurns(messages)
+    if (photo) turns[turns.length - 1].photo = photo
     const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ turns: toTurns(messages) }),
+        body: JSON.stringify({ turns }),
         signal,
     })
     if (!response.ok || !response.body) throw new ChatError(response.status === 429 ? 'busy' : 'failed')

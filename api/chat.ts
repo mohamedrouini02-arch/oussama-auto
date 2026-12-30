@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { getVercelOidcToken } from '@vercel/oidc'
-import { MAX_QUESTION, MAX_TURNS, type ChatEvent, type ChatTurn } from '../src/lib/chatEvents.js'
+import { MAX_PHOTO, MAX_QUESTION, MAX_TURNS, type ChatEvent, type ChatTurn } from '../src/lib/chatEvents.js'
 import { yearRange } from '../src/lib/format.js'
 import { generateReferenceNumber } from '../src/lib/reference.js'
 import { STOCK_COLUMNS, toStockCar, type StockRow } from '../src/lib/stock.js'
@@ -32,15 +32,19 @@ interface Opening {
     korea_costs_krw?: string | null
 }
 
+/** Every JPEG starts with these bytes */
+const isJpeg = (photo: unknown) => typeof photo === 'string' && photo.length <= MAX_PHOTO && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo)
+
 function readTurns(body: unknown): ChatTurn[] | null {
     const turns = (body as { turns?: unknown } | null)?.turns
     if (!Array.isArray(turns) || !turns.length || turns.length > MAX_TURNS) return null
     const valid = turns.every(
-        turn =>
+        (turn, index) =>
             (turn?.role === 'user' || turn?.role === 'assistant') &&
             typeof turn.text === 'string' &&
             turn.text.trim() &&
-            turn.text.length <= (turn.role === 'user' ? MAX_QUESTION : MAX_REPLY),
+            turn.text.length <= (turn.role === 'user' ? MAX_QUESTION : MAX_REPLY) &&
+            (turn.photo === undefined || (index === turns.length - 1 && isJpeg(turn.photo))),
     )
     return valid && turns[0].role === 'user' && turns[turns.length - 1].role === 'user' ? turns : null
 }
