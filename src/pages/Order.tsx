@@ -21,7 +21,7 @@ export default function Order() {
 
     return (
         <>
-            <PageHead tone="orange" title={tx('اطلب سيارتك', 'Commandez votre voiture')} car={{ src: '/cars-cut/torres.webp', width: 634, height: 430 }}>
+            <PageHead tone="orange" title={tx('اطلب سيارتك', 'Commandez votre voiture')} car={{ src: '/cars-cut/torres.webp', width: 1280, height: 884 }}>
                 <p>{tx('اترك رقمك ونتصل بك خلال 24 ساعة.', 'Laissez votre numéro, nous vous appelons sous 24 h.')}</p>
                 {stockCar && (
                     <div className="order-car">

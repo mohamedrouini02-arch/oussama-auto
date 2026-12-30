@@ -16,7 +16,7 @@ export default function ModelCard({ car, inStock = 0 }: { car: CarData; inStock?
             <div className={`model-card-media ${cutout ? 'is-cutout' : ''}`}>
                 <span className="model-card-name" dir="ltr" aria-hidden="true">{car.model.replace(/\s*\(.*?\)/, '')}</span>
                 {cutout
-                    ? <img src={cutout} alt={name} width="900" height="430" loading="lazy" />
+                    ? <img src={cutout} alt={name} width="1280" height="660" loading="lazy" />
                     : <Photo src={car.image} alt={name} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 400px" />}
             </div>
             <div className="model-card-body">

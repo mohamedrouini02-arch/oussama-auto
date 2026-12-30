@@ -45,7 +45,7 @@ function Details({ car, all }: { car: CarData; all: CarData[] }) {
 
     return (
         <>
-            <PageHead tone={TONES[all.indexOf(car) % TONES.length]} title={name} car={cutout ? { src: cutout, width: 900, height: 430 } : undefined}>
+            <PageHead tone={TONES[all.indexOf(car) % TONES.length]} title={name} car={cutout ? { src: cutout, width: 1280, height: 660 } : undefined}>
                 <p>{description}</p>
                 <Price amount={car.priceMin} upTo={car.priceMax} size="large" />
                 <div className="actions detail-actions">
