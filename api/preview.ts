@@ -2,6 +2,7 @@
  * WhatsApp, Facebook and Telegram don't run JavaScript when they build a link preview.
  * vercel.json sends them here, so a shared car shows its own photo, name and price.
  */
+import { arabicPhrase, keepNumbers } from '../src/lib/bidi.js'
 import { formatNumber, toMillions, yearRange } from '../src/lib/format.js'
 import { SITE_URL } from '../src/lib/site.js'
 import { STOCK_COLUMNS, stockName, toStockCar, type StockRow } from '../src/lib/stock.js'
@@ -47,11 +48,11 @@ async function stockPreview(id: string): Promise<Preview | null> {
         car.mileage !== null && `${formatNumber(car.mileage)} كم`,
         !isSold && car.price !== null && `${formatNumber(car.price)} دج، الشحن مشمول والجمارك غير مشمولة`,
     ]
-    const price = !isSold && car.price !== null ? ` | ${toMillions(car.price)} مليون سنتيم` : ''
+    const price = !isSold && car.price !== null ? ` | ${arabicPhrase(`${toMillions(car.price)} مليون سنتيم`)}` : ''
     return {
         path: `/inventory/${id}`,
         title: `${stockName(car)} ${car.year}${price}`,
-        description: details.filter(Boolean).join(' · '),
+        description: keepNumbers(details.filter(Boolean).join(' · ')),
         image: car.photos[0] ?? FALLBACK.image,
     }
 }
@@ -66,7 +67,7 @@ async function modelPreview(slug: string): Promise<Preview | null> {
     const lowest = Math.min(model.price_min, model.price_max)
     return {
         path: `/cars/${slug}`,
-        title: `${model.brand_ar} ${model.model_ar} ${yearRange(model.year, model.end_year ?? undefined)} | ابتداءً من ${toMillions(lowest)} مليون سنتيم`,
+        title: keepNumbers(`${model.brand_ar} ${model.model_ar} ${yearRange(model.year, model.end_year ?? undefined)} | ابتداءً من ${toMillions(lowest)} مليون سنتيم`),
         description: `ابتداءً من ${formatNumber(lowest)} دج. الشحن إلى الجزائر مشمول، والجمارك غير مشمولة.`,
         image: model.image,
     }

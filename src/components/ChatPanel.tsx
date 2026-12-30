@@ -2,6 +2,7 @@ import { ArrowUp, CheckCircle, ExternalLink, ImagePlus, RotateCcw, X } from 'luc
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { ask, ChatError, loadChat, saveChat, type ChatMessage } from '../lib/chat'
+import { isArabic } from '../lib/bidi'
 import { MAX_QUESTION, type ChatEvent } from '../lib/chatEvents'
 import { formatNumber, toMillions } from '../lib/format'
 import { useContact } from '../lib/hooks'
@@ -163,7 +164,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                                 )}
                             </div>
                         ))}
-                        {message.text && <p className="chat-bubble" dir="auto"><ChatText text={message.text} onLeave={onClose} /></p>}
+                        {message.text && <p className="chat-bubble" dir={isArabic(message.text) ? 'rtl' : 'ltr'}><ChatText text={message.text} onLeave={onClose} /></p>}
                         {message.searches?.map((search, position) => (
                             <div key={position} className="chat-search">
                                 <h3><bdi>{search.car}</bdi></h3>

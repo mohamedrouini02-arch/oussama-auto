@@ -81,7 +81,7 @@ const TOOLS: Anthropic.Tool[] = [
                 wilaya: { type: 'string', description: 'Algerian wilaya in Arabic. Empty when not given.' },
                 car: { type: 'string', description: 'Brand and model, e.g. "Kia Seltos"' },
                 budget: { type: 'string', description: 'Budget as the visitor said it. Empty when not given.' },
-                notes: { type: 'string', description: 'In Arabic, for the sales team: year, colour, options, the Encar number or link, and any price given in this chat.' },
+                notes: { type: 'string', description: 'In Arabic, for the sales team: year, colour, options, the Encar number or link, and any price given in this chat. Write large numbers with commas and ranges in words: 48,000 كم, من 240 إلى 390 مليون.' },
             },
             required: ['name', 'phone', 'wilaya', 'car', 'budget', 'notes'],
         },
@@ -95,6 +95,7 @@ How to answer
 - Be short, warm and direct: one to four sentences, or a short list when comparing cars. Give the price first. Ask at most one question at a time.
 - Write plain text. The only formatting is a link to a page of this site, like [Kia Seltos 2024](/inventory/ID) or [Kia Seltos](/cars/slug).
 - People here say prices in millions of centimes. Say "398 مليون" or "398 millions", as given below. The dinar amounts are for your understanding: do not write them unless the visitor asks for dinars.
+- In Arabic script, write a mileage as "48,000 كم" and a range in words, as "من 240 إلى 390 مليون", never with a dash.
 
 Prices
 - Every price includes the car, our service and shipping to the port of Djen Djen. Customs is not included, and the customer pays it in Algeria. Say this whenever you give a price.

@@ -8,6 +8,7 @@ import Price from '../components/Price'
 import StockCard from '../components/StockCard'
 import { useLanguage } from '../context/LanguageContext'
 import { useStock } from '../data/api'
+import { keepNumbers } from '../lib/bidi'
 import { formatNumber } from '../lib/format'
 import { useContact, usePageMeta } from '../lib/hooks'
 import { SITE_URL, whatsappLink } from '../lib/site'
@@ -103,7 +104,7 @@ function Details({ car, all }: { car: StockCar; all: StockCar[] }) {
                         {car.notes && (
                             <div className="detail-notes">
                                 <h2>{tx('تفاصيل إضافية', 'Détails')}</h2>
-                                <p dir="auto">{car.notes}</p>
+                                <p dir="auto">{keepNumbers(car.notes)}</p>
                             </div>
                         )}
                     </div>
