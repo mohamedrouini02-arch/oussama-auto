@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react'
 import { translations, Language } from '../i18n'
+import { keepNumbers } from '../lib/bidi'
 
 interface LanguageContextType {
     language: Language
@@ -39,7 +40,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         () => ({
             language,
             setLanguage,
-            t: key => translations[language][key] || key,
+            t: key => keepNumbers(translations[language][key] || key),
             tx: (ar, fr) => (language === 'ar' ? ar : fr),
             isRTL: language === 'ar',
         }),
