@@ -43,7 +43,12 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
     useEffect(() => () => running.current?.abort(), [])
 
     useEffect(() => {
-        list.current?.scrollTo({ top: list.current.scrollHeight })
+        const box = list.current
+        if (!box) return
+        // A long answer is read from its start, where the price card is
+        const newest = box.querySelector('.chat-turn:last-of-type')
+        const start = newest && !failure ? box.scrollTop + newest.getBoundingClientRect().top - box.getBoundingClientRect().top - 16 : box.scrollHeight
+        box.scrollTo({ top: start })
     }, [messages, waiting, failure, photo])
 
     const attach = async (file: File | undefined) => {

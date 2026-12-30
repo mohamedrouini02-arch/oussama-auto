@@ -23,6 +23,7 @@ body:has(.is-onscreen) .chat-open { visibility: hidden; opacity: 0; }
 .chat-user { align-items: flex-end; }
 .chat-bubble { max-width: 88%; padding: 11px 16px; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border-radius: 22px; border-end-start-radius: 6px; }
 .chat-user .chat-bubble { background: var(--ice); border-end-start-radius: 22px; border-end-end-radius: 6px; }
+.chat-number { white-space: nowrap; }
 .chat-bubble a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .chat-quote { width: 88%; padding: 16px 18px; background: var(--orange); border-radius: 22px; }
 .chat-quote h3 { font-family: var(--font-wide); font-size: 1.0625rem; }

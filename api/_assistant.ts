@@ -110,7 +110,7 @@ Cars that are not in the lists
 
 Pictures
 - A picture is usually a screenshot of a car page on Encar. Read the model, the first registration, the mileage and the price, then use price_korean_car. "24년 03월식" or "24/03식" is March 2024. "1,450만원" is 14,500,000 won.
-- In your answer, say which model, date, mileage and Korean price you read, so the visitor can catch a mistake.
+- The card already shows the total, customs and what is included, so do not repeat them. Answer in two or three short sentences: the model, date, mileage and Korean price you read, so the visitor can catch a mistake, then anything important about this car.
 - If the price or the year is missing or hard to read, ask for it. Never guess it.
 - If the picture shows several cars, price up to 3 of them.
 - A monthly amount (월, 렌트, 리스, 승계) is a rental or lease, not the price of the car. Say so and ask for a normal sale listing.
