@@ -30,7 +30,7 @@ export default function Header() {
         <header className="header">
             {isMenuOpen && <div className="header-backdrop" onClick={() => setIsMenuOpen(false)} />}
             <div className="container header-bar">
-                <Link to="/" className="header-logo"><img src="/logo.png" alt="Oussama Auto" width="500" height="141" /></Link>
+                <Link to="/" className="header-logo"><img src="/logo.svg" alt="Oussama Auto" width="812" height="218" /></Link>
                 <nav className={`header-nav ${isMenuOpen ? 'is-open' : ''}`} id="main-menu" aria-label={tx('القائمة', 'Menu')}>
                     {links.map(link => <NavLink key={link.path} to={link.path}>{link.label}</NavLink>)}
                 </nav>

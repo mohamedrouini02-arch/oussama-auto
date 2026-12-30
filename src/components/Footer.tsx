@@ -20,7 +20,7 @@ export default function Footer() {
         <footer className="footer">
             <div className="container footer-grid">
                 <div>
-                    <img src="/logo.png" alt="Oussama Auto" className="footer-logo" width="500" height="141" loading="lazy" />
+                    <img src="/logo-still.svg" alt="Oussama Auto" className="footer-logo" width="812" height="218" loading="lazy" />
                     <p>{tx('استيراد السيارات الكورية والصينية إلى الجزائر، من اختيار السيارة إلى تسليمها.', 'Importation de voitures coréennes et chinoises en Algérie, du choix de la voiture à sa livraison.')}</p>
                 </div>
                 <nav aria-label={tx('السيارات', 'Voitures')}>
