@@ -10,7 +10,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useStock } from '../data/api'
 import { formatNumber } from '../lib/format'
 import { useContact, usePageMeta } from '../lib/hooks'
-import { SITE_URL, STOCK_WHATSAPP, whatsappLink } from '../lib/site'
+import { SITE_URL, whatsappLink } from '../lib/site'
 import { colorName, ENERGY_LABEL, GEARBOX_LABEL, stockName, type StockCar } from '../lib/stock'
 import NotFound from './NotFound'
 
@@ -52,7 +52,7 @@ function ShareButton({ title, url }: { title: string; url: string }) {
 
 function Details({ car, all }: { car: StockCar; all: StockCar[] }) {
     const { language, tx } = useLanguage()
-    const [phone] = useContact().phones
+    const { phones: [phone], whatsapp } = useContact()
     const name = stockName(car)
     const title = `${name} ${car.trim} ${car.year}`.replace(/\s+/g, ' ')
     const url = `${SITE_URL}/inventory/${car.id}`
@@ -88,7 +88,7 @@ function Details({ car, all }: { car: StockCar; all: StockCar[] }) {
                         </p>
                         {!isSold && <Price amount={car.price} size="large" />}
                         <div className="actions detail-actions">
-                            <a className="btn btn-whatsapp btn-lg" href={whatsappLink(STOCK_WHATSAPP, message)} target="_blank" rel="noopener noreferrer">
+                            <a className="btn btn-whatsapp btn-lg" href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer">
                                 <WhatsAppIcon /> {isSold ? tx('أريد سيارة مثلها', 'Je veux la même') : tx('اسأل عنها على واتساب', 'Demander sur WhatsApp')}
                             </a>
                             <a className="btn btn-outline btn-lg detail-call" href={`tel:${phone}`}><Phone size={18} aria-hidden="true" /> <span>{tx('اتصل', 'Appeler')}</span></a>

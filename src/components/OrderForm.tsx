@@ -13,6 +13,7 @@ import { SITE_URL, whatsappLink } from '../lib/site'
 import { orderSource } from '../lib/source'
 import { stockName, type StockCar } from '../lib/stock'
 import { supabase } from '../lib/supabase'
+import ContinueOnWhatsApp from './ContinueOnWhatsApp'
 
 /** Values already used by earlier orders, so the app keeps grouping them together */
 const OTHER_CAR = { brand: 'أخرى', model: 'حدد الموديل في الملاحظات' }
@@ -44,7 +45,7 @@ export default function OrderForm({ modelId, stockCar }: OrderFormProps) {
     const [chosenModel, setChosenModel] = useState(modelId ?? '')
     const [phoneInvalid, setPhoneInvalid] = useState(false)
     const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-    const [reference, setReference] = useState('')
+    const [sent, setSent] = useState<{ reference: string; car?: string } | null>(null)
 
     const modelsByBrand = useMemo(() => {
         const groups = new Map<string, CarData[]>()
@@ -58,10 +59,16 @@ export default function OrderForm({ modelId, stockCar }: OrderFormProps) {
         if (name === 'phone') setPhoneInvalid(false)
     }
 
+    const model = models?.find(car => car.id === chosenModel)
+
     const describeCar = () => {
         if (stockCar) return { brand: stockCar.brand, model: stockCar.model }
-        const model = models?.find(car => car.id === chosenModel)
         return model ? { brand: model.brandAr, model: modelLabel(model) } : OTHER_CAR
+    }
+
+    const carName = () => {
+        if (stockCar) return `${stockName(stockCar)} ${stockCar.year}`
+        return model && `${model.brand} ${withoutBrackets(model.model)}`
     }
 
     const describeNotes = () => {
@@ -108,7 +115,7 @@ export default function OrderForm({ modelId, stockCar }: OrderFormProps) {
             return
         }
 
-        setReference(newReference)
+        setSent({ reference: newReference, car: carName() })
         setStatus('editing')
         setForm(EMPTY)
 
@@ -125,19 +132,18 @@ export default function OrderForm({ modelId, stockCar }: OrderFormProps) {
         })
     }
 
-    if (reference) {
-        const message = tx(`السلام عليكم، أرسلت طلباً على الموقع. رقم المرجع: ${reference}`, `Bonjour, j'ai envoyé une demande sur le site. Référence : ${reference}`)
+    if (sent) {
         return (
             <div className="order-done" ref={bringIntoView} role="status">
                 <CheckCircle size={40} aria-hidden="true" />
                 <h3>{tx('وصلنا طلبك', 'Nous avons reçu votre demande')}</h3>
                 <p>{tx('سنتصل بك خلال 24 ساعة. احتفظ برقم المرجع لتتبع طلبك:', 'Nous vous appelons sous 24 h. Gardez cette référence pour suivre votre commande :')}</p>
-                <p className="order-reference"><bdi dir="ltr">{reference}</bdi></p>
+                <p className="order-reference"><bdi dir="ltr">{sent.reference}</bdi></p>
                 <div className="actions">
-                    <a className="btn btn-whatsapp" href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer">{tx('أكمل على واتساب', 'Continuer sur WhatsApp')}</a>
-                    <Link className="btn btn-outline" to={`/tracking?ref=${reference}`}>{tx('تتبع طلبك', 'Suivre ma commande')}</Link>
+                    <ContinueOnWhatsApp {...sent} />
+                    <Link className="btn btn-outline" to={`/tracking?ref=${sent.reference}`}>{tx('تتبع طلبك', 'Suivre ma commande')}</Link>
                 </div>
-                <button type="button" className="link-button" onClick={() => setReference('')}>{tx('إرسال طلب آخر', 'Envoyer une autre demande')}</button>
+                <button type="button" className="link-button" onClick={() => setSent(null)}>{tx('إرسال طلب آخر', 'Envoyer une autre demande')}</button>
             </div>
         )
     }

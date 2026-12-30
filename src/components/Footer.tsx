@@ -3,6 +3,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useContact } from '../lib/hooks'
 import { displayPhone, SOCIAL, whatsappGroupLink, whatsappLink } from '../lib/site'
 import { FacebookIcon, TelegramIcon, TikTokIcon, WhatsAppIcon } from './BrandIcons'
+import PhoneActions from './PhoneActions'
 
 export default function Footer() {
     const { tx } = useLanguage()
@@ -37,8 +38,13 @@ export default function Footer() {
                 </nav>
                 <div>
                     <h2>{tx('تواصل معنا', 'Contact')}</h2>
-                    {contact.phones.map(phone => <a key={phone} href={`tel:${phone}`}><bdi dir="ltr">{displayPhone(phone)}</bdi></a>)}
-                    <a href={whatsappLink(contact.whatsapp)} target="_blank" rel="noopener noreferrer">{tx('واتساب', 'WhatsApp')} <bdi dir="ltr">{contact.whatsapp}</bdi></a>
+                    {contact.phones.map(phone => (
+                        <div key={phone} className="footer-phone">
+                            <bdi dir="ltr">{displayPhone(phone)}</bdi>
+                            <PhoneActions phone={phone} />
+                        </div>
+                    ))}
+                    <a href={whatsappLink(contact.whatsappKorea)} target="_blank" rel="noopener noreferrer">{tx('واتساب كوريا', 'WhatsApp Corée')} <bdi dir="ltr">{contact.whatsappKorea}</bdi></a>
                     <a href={`mailto:${contact.email}`}><bdi dir="ltr">{contact.email}</bdi></a>
                     <a href={SOCIAL.map} target="_blank" rel="noopener noreferrer">{contact.address}</a>
                 </div>
