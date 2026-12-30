@@ -7,7 +7,7 @@ export default function NotFound() {
     const { tx } = useLanguage()
     usePageMeta(tx('الصفحة غير موجودة', 'Page introuvable'))
     return (
-        <PageHead tone="orange" title={tx('لم نجد هذه الصفحة', 'Page introuvable')} car={{ src: '/cars-cut/torres.webp', width: 634, height: 430 }}>
+        <PageHead tone="orange" title={tx('لم نجد هذه الصفحة', 'Page introuvable')} car={{ src: '/cars-cut/torres.webp', width: 1280, height: 884 }}>
                 <p>{tx('قد تكون السيارة أزيلت من الموقع أو الرابط غير كامل.', 'La voiture a peut-être été retirée, ou le lien est incomplet.')}</p>
                 <div className="actions">
                     <Link to="/inventory" className="btn btn-dark">{tx('السيارات المتوفرة', 'Voitures disponibles')}</Link>

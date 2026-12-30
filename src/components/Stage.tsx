@@ -9,10 +9,10 @@ import { stockName, type StockCar } from '../lib/stock'
 
 /** Cars cut out of our own stock photos. `faces` is the side the bonnet points to: 1 right, -1 left. */
 const SCENES = [
-    { model: 'Torres', id: 'b04c7a22-9c14-4d73-aa08-a676f6874716', color: '#ff5a0a', faces: 1, width: 634, height: 430 },
-    { model: 'Tucson', id: 'd4bb52fb-c341-4b3d-a566-7b096274bb26', color: '#cfe0ea', faces: 1, width: 712, height: 525 },
-    { model: 'Sportage', id: 'e1e80ddd-c4b1-4cda-beb2-5985626bb295', color: '#0a3445', faces: 1, width: 803, height: 505, onDark: true },
-    { model: 'Morning', id: 'ee6fb34c-a108-446b-a651-12eceef79579', color: '#ffc53a', faces: -1, width: 645, height: 438 },
+    { model: 'Torres', id: 'b04c7a22-9c14-4d73-aa08-a676f6874716', color: '#ff5a0a', faces: 1, width: 1280, height: 884 },
+    { model: 'Tucson', id: 'd4bb52fb-c341-4b3d-a566-7b096274bb26', color: '#cfe0ea', faces: 1, width: 1280, height: 953 },
+    { model: 'Sportage', id: 'e1e80ddd-c4b1-4cda-beb2-5985626bb295', color: '#0a3445', faces: 1, width: 1280, height: 826, onDark: true },
+    { model: 'Morning', id: 'ee6fb34c-a108-446b-a651-12eceef79579', color: '#ffc53a', faces: -1, width: 1280, height: 904 },
 ]
 
 /** The photographed car while it is for sale, then another one of the same model. */

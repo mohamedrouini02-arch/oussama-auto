@@ -28,7 +28,6 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 }
 .scene-car { position: absolute; inset-inline: 0; bottom: 20%; display: grid; grid-template-columns: 100%; place-items: center; will-change: transform; }
 .scene-car img { position: relative; width: min(104vw, 1000px, 82svh); max-width: none; }
-.scene-car::before { content: ''; position: absolute; bottom: 1%; width: min(84vw, 820px, 68svh); height: 13%; background: radial-gradient(closest-side, rgba(14, 17, 19, 0.6), transparent); }
 .scene-info { position: absolute; z-index: 3; inset: auto 20px 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .scene-info strong { display: block; font-size: 1.0625rem; font-weight: 500; }
 .scene-info i { display: grid; place-items: center; flex: none; width: 64px; height: 64px; background: var(--ink); color: #fff; border-radius: 50%; transition: scale var(--transition); }
