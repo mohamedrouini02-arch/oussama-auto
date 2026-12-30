@@ -6,6 +6,8 @@ export interface ChatMessage extends ChatTurn {
     searches?: SearchLink[]
     /** Small copy of the picture sent with a question */
     thumbnail?: string
+    /** Language of the site when the question was sent */
+    language?: 'ar' | 'fr'
     request?: SavedRequest
 }
 
@@ -31,10 +33,10 @@ const cardNote = ({ car, dinars, mileage, listing }: Quote) =>
     `[Card: ${car}, ${toMillions(dinars)} million centimes${mileage === null ? '' : `, ${mileage} km`}${listing ? `, Encar number ${listing}` : ''}]`
 
 /** What the assistant is told about the cards, buttons and pictures of a message. */
-const notesOf = ({ quotes, searches = [], thumbnail }: ChatMessage) => [
+const notesOf = ({ quotes, searches = [], thumbnail, language }: ChatMessage) => [
     ...quotes.map(cardNote),
     ...searches.map(({ car }) => `[Button: Encar search for ${car}]`),
-    ...(thumbnail ? ['[Picture sent by the visitor]'] : []),
+    ...(thumbnail ? [`[Picture sent by the visitor, who reads this site in ${language === 'fr' ? 'French' : 'Arabic'}]`] : []),
 ]
 
 /** The latest turns, starting with a question. */

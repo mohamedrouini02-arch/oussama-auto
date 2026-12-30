@@ -21,7 +21,7 @@ function withEvent(message: ChatMessage, event: ChatEvent): ChatMessage {
 }
 
 export default function ChatPanel({ onClose }: { onClose: () => void }) {
-    const { tx } = useLanguage()
+    const { tx, language } = useLanguage()
     const { whatsapp } = useContact()
     const [messages, setMessages] = useState<ChatMessage[]>(loadChat)
     const [draft, setDraft] = useState('')
@@ -66,7 +66,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
     const send = async (question: string) => {
         const text = question.trim()
         if (!(text || photo) || waiting) return
-        const asked: ChatMessage[] = [...messages, { role: 'user', text, quotes: [], thumbnail: photo?.thumbnail }]
+        const asked: ChatMessage[] = [...messages, { role: 'user', text, quotes: [], thumbnail: photo?.thumbnail, language }]
         let reply: ChatMessage = { role: 'assistant', text: '', quotes: [] }
         const controller = new AbortController()
         running.current = controller
