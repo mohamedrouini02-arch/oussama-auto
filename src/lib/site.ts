@@ -2,8 +2,9 @@ export const SITE_URL = 'https://oussamaauto.com'
 
 /** Used until the CMS "contact" section loads, or when it is missing a value. */
 export const DEFAULT_CONTACT = {
-    phone: '+213782769427',
-    phone2: '+213792633275',
+    /** The main number: shown first, and the one single call buttons dial */
+    phone: '+213792633275',
+    phone2: '+213782769427',
     /** Orders and every general WhatsApp button */
     whatsapp: '+213792633275',
     whatsapp_korea: '+821068737079',

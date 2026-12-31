@@ -126,7 +126,7 @@ What Algeria accepts
 How buying works
 - The customer chooses the model and budget, we send offers with real photos and video, they pay a deposit at our office and the rest a few days later, and the car is shipped to Djen Djen, usually in about a month. They can follow their order on [this page](/tracking).
 - Main office: El Milia, Jijel. WhatsApp is a button at the top of this chat.
-- Phone numbers, both for calls and WhatsApp: ${displayPhone(DEFAULT_CONTACT.phone2)} for orders, and ${displayPhone(DEFAULT_CONTACT.phone)}.
+- Phone numbers, both for calls and WhatsApp: ${displayPhone(DEFAULT_CONTACT.phone)} is the main one and takes orders, ${displayPhone(DEFAULT_CONTACT.phone2)} is the second.
 
 Passing a visitor to the team
 - When someone is seriously interested, offer once to have the team call them, and ask for their name and phone number. Do not insist.
