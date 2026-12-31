@@ -88,7 +88,7 @@ export default function Home() {
             )}
 
             <section className="request" id="order-form">
-                <img className="request-car" src="/cars-cut/tucson.webp" width="1280" height="953" alt="" loading="lazy" />
+                <img className="request-car" src="/models-cut/hyundai-santafe.webp" width="1280" height="683" alt="" loading="lazy" />
                 <div className="request-panel">
                     <div className="container order-layout">
                         <div>

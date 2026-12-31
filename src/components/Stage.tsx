@@ -7,18 +7,18 @@ import { formatNumber, toMillions } from '../lib/format'
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from '../lib/motion'
 import { stockName, type StockCar } from '../lib/stock'
 
-/** Cars cut out of our own stock photos. `faces` is the side the bonnet points to: 1 right, -1 left. */
+/** Studio photos of each model without their background. `image` is the file in public/models-cut. Every car faces left. */
 const SCENES = [
-    { model: 'Torres', id: 'b04c7a22-9c14-4d73-aa08-a676f6874716', color: '#ff5a0a', faces: 1, width: 1280, height: 884 },
-    { model: 'Tucson', id: 'd4bb52fb-c341-4b3d-a566-7b096274bb26', color: '#cfe0ea', faces: 1, width: 1280, height: 953 },
-    { model: 'Sportage', id: 'e1e80ddd-c4b1-4cda-beb2-5985626bb295', color: '#0a3445', faces: 1, width: 1280, height: 826, onDark: true },
-    { model: 'Morning', id: 'ee6fb34c-a108-446b-a651-12eceef79579', color: '#ffc53a', faces: -1, width: 1280, height: 904 },
+    { model: 'Seltos', image: 'kia-seltos', color: '#ff5a0a', width: 1280, height: 719 },
+    { model: 'Tucson', image: 'hyundai-tucson', color: '#cfe0ea', width: 1280, height: 614 },
+    { model: 'Sportage', image: 'kia-sportage', color: '#0a3445', width: 1280, height: 675, onDark: true },
+    { model: 'Arkana', image: 'renault-arkana', color: '#ffc53a', width: 1280, height: 652 },
 ]
 
-/** The photographed car while it is for sale, then another one of the same model. */
+/** A car of this model that is for sale: the one with a price first, so the opening shows a figure. */
 function findCar(stock: StockCar[] | null, scene: (typeof SCENES)[number]): StockCar | undefined {
-    const available = stock?.filter(car => car.status === 'available') ?? []
-    return available.find(car => car.id === scene.id) ?? available.find(car => car.model === scene.model)
+    const available = stock?.filter(car => car.status === 'available' && car.model === scene.model) ?? []
+    return available.find(car => car.price) ?? available[0]
 }
 
 export default function Stage() {
@@ -37,8 +37,6 @@ export default function Stage() {
                 const pick = gsap.utils.selector(section)
                 const scenes = pick('.scene') as HTMLElement[]
                 const part = (index: number, name: string) => scenes[index].querySelector(name)
-
-                const origin = (index: number) => (SCENES[index].faces === 1 ? '0%' : '100%')
 
                 const timeline = gsap.timeline({
                     defaults: { duration: 0.7 },
@@ -61,12 +59,12 @@ export default function Stage() {
                     const at = last + 0.15
                     timeline
                         // The next colour opens like a door from the side the next car drives in
-                        .fromTo(part(next, '.scene-color'), { clipPath: `circle(0% at ${origin(next)} 62%)` }, { clipPath: `circle(150% at ${origin(next)} 62%)`, ease: 'power1.inOut' }, at)
-                        .to(part(last, '.scene-car'), { x: () => SCENES[last].faces * window.innerWidth * 1.15, rotation: SCENES[last].faces * 2, ease: 'power2.in' }, at)
+                        .fromTo(part(next, '.scene-color'), { clipPath: 'circle(0% at 100% 62%)' }, { clipPath: 'circle(150% at 100% 62%)', ease: 'power1.inOut' }, at)
+                        .to(part(last, '.scene-car'), { x: () => window.innerWidth * -1.15, rotation: -2, ease: 'power2.in' }, at)
                         .to(part(last, '.scene-name'), { yPercent: -70, autoAlpha: 0, ease: 'power1.in', duration: 0.4 }, at)
                         .to(part(last, '.scene-info'), { y: -24, autoAlpha: 0, duration: 0.25 }, at)
                         .fromTo(part(next, '.scene-name'), { yPercent: 90, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power2.out', duration: 0.45 }, at + 0.4)
-                        .fromTo(part(next, '.scene-car'), { x: () => SCENES[next].faces * window.innerWidth * -1.15, rotation: SCENES[next].faces * -2 }, { x: 0, rotation: 0, ease: 'power2.out' }, at + 0.15)
+                        .fromTo(part(next, '.scene-car'), { x: () => window.innerWidth * 1.15, rotation: 2 }, { x: 0, rotation: 0, ease: 'power2.out' }, at + 0.15)
                         .fromTo(part(next, '.scene-info'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3 }, at + 0.5)
                 }
                 return () => section.classList.remove('is-live', 'dots-light')
@@ -87,15 +85,15 @@ export default function Stage() {
                 {SCENES.map((scene, index) => {
                     const car = cars[index]
                     return (
-                        <div className={`scene ${scene.onDark ? 'on-dark' : ''}`} key={scene.model}>
+                        <div className={`scene ${scene.onDark ? 'on-dark' : ''}`} key={scene.model} style={{ '--letters': scene.model.length } as React.CSSProperties}>
                             <div className="scene-color" style={{ background: scene.color }} />
-                            <span className="scene-name" dir="ltr" aria-hidden="true" style={{ '--letters': scene.model.length } as React.CSSProperties}>{scene.model}</span>
+                            <span className="scene-name" dir="ltr" aria-hidden="true">{scene.model}</span>
                             <div className="scene-car">
                                 <img
-                                    src={`/cars-cut/${scene.model.toLowerCase()}.webp`}
+                                    src={`/models-cut/${scene.image}.webp`}
                                     width={scene.width}
                                     height={scene.height}
-                                    alt={tx(`${scene.model} من سياراتنا في كوريا`, `${scene.model}, une de nos voitures en Corée`)}
+                                    alt={scene.model}
                                     {...(index === 0 ? { fetchpriority: 'high' } : {})}
                                 />
                             </div>

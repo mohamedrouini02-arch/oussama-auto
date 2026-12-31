@@ -39,7 +39,7 @@ export default function Cars() {
 
     return (
         <>
-            <PageHead tone="sun" title={tx('الموديلات والأسعار', 'Modèles et prix')} car={{ src: '/cars-cut/morning.webp', width: 1280, height: 904 }}>
+            <PageHead tone="sun" title={tx('الموديلات والأسعار', 'Modèles et prix')} car={{ src: '/models-cut/kia-sorento.webp', width: 1280, height: 678 }}>
                 <p>{tx('موديلات نستوردها حسب الطلب. السعر يتغير حسب السنة والفئة والمسافة، ويشمل الشحن ولا يشمل الجمارك.', 'Les modèles que nous importons sur commande. Le prix varie selon l’année, la finition et le kilométrage. Il comprend le transport, pas la douane.')}</p>
             </PageHead>
             <div className="container section-end">

@@ -17,7 +17,7 @@ export default function Process() {
 
     return (
         <>
-            <PageHead tone="orange" title={t('processPage.hero.title')} car={{ src: '/cars-cut/torres.webp', width: 1280, height: 884 }} />
+            <PageHead tone="orange" title={t('processPage.hero.title')} car={{ src: '/models-cut/hyundai-santafe.webp', width: 1280, height: 683 }} />
             <Voyage />
             <section className="container section">
                 <ol className="steps">

@@ -22,7 +22,7 @@ export default function About() {
 
     return (
         <>
-            <PageHead tone="orange" title={tx('أوسامة أوتو', 'Oussama Auto')} car={{ src: '/cars-cut/sportage.webp', width: 1280, height: 826 }}>
+            <PageHead tone="orange" title={tx('أوسامة أوتو', 'Oussama Auto')} car={{ src: '/models-cut/kia-k3.webp', width: 1280, height: 623 }}>
                 <p>{story}</p>
             </PageHead>
             <div className="container section about">
