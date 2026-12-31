@@ -18,6 +18,7 @@ interface OrderData {
 
 const STOPS = [
     { status: 'confirmed', ar: 'تم تأكيد الطلب', fr: 'Commande confirmée' },
+    { status: 'reserved', ar: 'تم حجز السيارة', fr: 'Voiture réservée' },
     { status: 'bought', ar: 'تم شراء السيارة', fr: 'Voiture achetée' },
     { status: 'shipped', ar: 'السيارة في البحر', fr: 'Voiture en mer' },
     { status: 'customs', ar: 'في الجمارك', fr: 'En douane' },
