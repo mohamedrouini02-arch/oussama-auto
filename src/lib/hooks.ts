@@ -33,7 +33,7 @@ export function useContact() {
     const edited = useContent().data?.contact ?? {}
     const pick = (key: keyof typeof DEFAULT_CONTACT) => edited[key] || DEFAULT_CONTACT[key]
     return {
-        phones: [pick('phone'), pick('phone2')].map(phone => phone.replace(/[^\d+]/g, '')),
+        phones: [...new Set([pick('phone'), pick('phone2')].map(phone => phone.replace(/[^\d+]/g, '')))],
         whatsapp: pick('whatsapp'),
         whatsappKorea: pick('whatsapp_korea'),
         email: pick('email'),
