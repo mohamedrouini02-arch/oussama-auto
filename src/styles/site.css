@@ -31,7 +31,7 @@ main { padding-top: var(--header-space); }
 .page-head h1 { font-size: clamp(2.5rem, 10vw, 5.5rem); line-height: 1.12; letter-spacing: -0.01em; }
 .page-head p { max-width: 46ch; margin-top: 12px; font-size: 1.0625rem; }
 .page-head-text { position: relative; z-index: 1; }
-.page-head-car { width: min(108vw, 560px); max-width: none; margin: 20px auto -8px; }
+.page-head-car { width: min(100% + 24px, 560px); max-width: none; margin: 20px max(-12px, (100% - 560px) / 2) -8px; }
 .page-head.has-car { padding-bottom: 0; }
 .page-head .actions { margin-top: 22px; }
 .btn-white { background: #fff; color: var(--ink); }
@@ -46,9 +46,7 @@ main { padding-top: var(--header-space); }
   .page-head-text > :nth-child(2) { animation-delay: 90ms; }
   .page-head-text > :nth-child(n + 3) { animation-delay: 160ms; }
   .page-head-car { animation: drive-in 1100ms 100ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-  .page-head-car[src*='morning'] { animation-name: drive-in-left; }
 }
-@keyframes drive-in-left { from { translate: 110vw 0; } }
 
 /* Cards rise into place as they enter the screen, without any script */
 @supports (animation-timeline: view()) {

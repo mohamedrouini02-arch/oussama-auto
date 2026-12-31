@@ -60,7 +60,7 @@ export default function Inventory() {
 
     return (
         <>
-            <PageHead tone="ice" title={tx('السيارات المتوفرة', 'Voitures disponibles')} car={{ src: '/cars-cut/sportage.webp', width: 1280, height: 826 }}>
+            <PageHead tone="ice" title={tx('السيارات المتوفرة', 'Voitures disponibles')} car={{ src: '/models-cut/kia-sportage.webp', width: 1280, height: 675 }}>
                 <p>{tx('سيارات حقيقية صورناها بأنفسنا. اضغط على السيارة لمشاهدة كل الصور والفيديو. الأسعار تشمل الشحن ولا تشمل الجمارك.', 'De vraies voitures, photographiées par nos soins. Ouvrez une voiture pour voir toutes les photos et la vidéo. Prix avec transport, hors douane.')}</p>
             </PageHead>
             <div className="container section-end">

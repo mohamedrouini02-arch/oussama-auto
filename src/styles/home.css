@@ -7,14 +7,12 @@
 .stage-pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: var(--orange); }
 .stage-headline { position: absolute; z-index: 3; top: calc(var(--header-space) + 6px); inset-inline: 20px; max-width: 13em; font-size: clamp(1.25rem, min(7.9vw, 4.1svh), 2.5rem); line-height: 1.22; }
 .stage-headline:lang(fr) { max-width: 15em; font-size: clamp(1.125rem, min(6.6vw, 3.5svh), 2.25rem); }
-.scene { position: absolute; inset: 0; }
+.scene { --name-top: 37%; position: absolute; inset: 0; }
 .scene-color { position: absolute; inset: 0; }
-.scene + .scene .scene-color { clip-path: circle(0% at 0% 62%); }
+.scene + .scene .scene-color { clip-path: circle(0% at 100% 62%); }
 .scene.on-dark { color: #fff; }
 /* The first screen shares its space with the headline. The others use all of it. */
-.scene + .scene .scene-name { top: 25%; }
-.scene + .scene .scene-car { bottom: 25%; }
-.scene + .scene .scene-car img { width: min(118vw, 1080px, 88svh); }
+.scene + .scene { --name-top: 29%; }
 body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 .stage:not(.is-live) .scene:nth-of-type(n + 2) { display: none; }
 .scene + .scene .scene-info, .scene + .scene .scene-name { visibility: hidden; }
@@ -22,12 +20,13 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 
 /* Archivo has a width axis: narrow and tall on phones, wide on large screens */
 .scene-name {
-  position: absolute; inset-inline: 0; top: 37%;
+  position: absolute; inset-inline: 0; top: var(--name-top);
   font-family: var(--font-wide); font-stretch: 68%; font-weight: 850; font-size: calc(168vw / var(--letters)); line-height: 0.8;
   text-align: center; text-transform: uppercase; white-space: nowrap;
 }
-.scene-car { position: absolute; inset-inline: 0; bottom: 20%; display: grid; grid-template-columns: 100%; place-items: center; will-change: transform; }
-.scene-car img { position: relative; width: min(104vw, 1000px, 82svh); max-width: none; }
+/* On phones the roof just covers the foot of the name, whatever the screen height. The whole car stays in view, plate included. */
+.scene-car { position: absolute; inset-inline: 0; top: calc(var(--name-top) + 112vw / var(--letters)); display: grid; grid-template-columns: 100%; place-items: center; will-change: transform; }
+.scene-car img { position: relative; width: min(101vw, 1000px, 82svh); max-width: none; }
 .scene-info { position: absolute; z-index: 3; inset: auto 20px 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .scene-info strong { display: block; font-size: 1.0625rem; font-weight: 500; }
 .scene-info i { display: grid; place-items: center; flex: none; width: 64px; height: 64px; background: var(--ink); color: #fff; border-radius: 50%; transition: scale var(--transition); }
@@ -47,7 +46,7 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
   .scene:nth-of-type(1) .scene-car img { animation: drive-in 1100ms 150ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 }
 @keyframes rise { from { opacity: 0; translate: 0 40px; } }
-@keyframes drive-in { from { translate: -110vw 0; } }
+@keyframes drive-in { from { translate: 110vw 0; } }
 
 /* ---------- Words that light up ---------- */
 .home-intro { padding-block: 26svh; }
@@ -143,11 +142,12 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 @media (min-width: 760px) {
   .stage-headline { inset-inline: max(28px, calc((100vw - 1240px) / 2 + 28px)); max-width: 24em; }
   .stage-headline, .stage-headline:lang(fr) { max-width: 24em; font-size: clamp(1.75rem, min(3.2vw, 5.6svh), 3.25rem); }
-  .scene-name { top: 37%; font-stretch: 125%; font-size: calc(min(112vw, 150svh) / var(--letters)); }
-  .scene-car { bottom: 7%; }
-  .scene + .scene .scene-name { top: 22%; }
+  .scene-name { font-stretch: 125%; font-size: calc(min(112vw, 150svh) / var(--letters)); }
+  .scene-car { top: auto; bottom: 7%; }
+  .scene-car img { width: min(1000px, 86svh); }
+  .scene + .scene { --name-top: 22%; }
   .scene + .scene .scene-car { bottom: 10%; }
-  .scene + .scene .scene-car img { width: min(1080px, 104svh); }
+  .scene + .scene .scene-car img { width: min(1160px, 112svh, 84vw); }
   .scene-info { inset-inline: max(28px, calc((100vw - 1240px) / 2 + 28px)); bottom: 44px; }
   .scene-price b { font-size: 4.5rem; }
   .scene-info i { width: 84px; height: 84px; }
@@ -170,9 +170,9 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 
 /* Upright tablets: wide enough for the large layout, but not for the widest letters */
 @media (min-width: 760px) and (orientation: portrait) {
-  .scene-name { top: 32%; font-stretch: 100%; font-size: calc(118vw / var(--letters)); }
-  .scene-car { bottom: 20%; }
-  .scene + .scene .scene-car { bottom: 22%; }
+  .scene { --name-top: 32%; }
+  .scene-name { font-stretch: 100%; font-size: calc(118vw / var(--letters)); }
+  .scene-car, .scene + .scene .scene-car { top: calc(var(--name-top) + 90vw / var(--letters)); bottom: auto; }
   .scene-car img, .scene + .scene .scene-car img { width: 92vw; }
 }
 
@@ -180,11 +180,12 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 @media (max-height: 500px) and (orientation: landscape) {
   .stage-pin, .voyage-pin { min-height: 0; }
   .stage-headline, .stage-headline:lang(fr) { top: calc(var(--header-space) - 8px); max-width: 13em; font-size: 1.125rem; }
-  .scene-name { top: 34%; font-size: calc(130svh / var(--letters)); }
-  .scene + .scene .scene-name { top: 26%; }
-  .scene-car, .scene + .scene .scene-car { bottom: 5%; }
-  .scene-car img { width: 88svh; }
-  .scene + .scene .scene-car img { width: 92svh; }
+  .scene { --name-top: 34%; }
+  .scene + .scene { --name-top: 26%; }
+  .scene-name { font-size: calc(130svh / var(--letters)); }
+  .scene-car, .scene + .scene .scene-car { top: auto; bottom: 5%; }
+  .scene-car img { width: 90svh; }
+  .scene + .scene .scene-car img { width: 94svh; }
   .scene-info { bottom: 18px; }
   .scene-price b { font-size: 2.5rem; }
   .scene-info i { width: 56px; height: 56px; }
@@ -198,6 +199,5 @@ body:has(.is-onscreen) .whatsapp-float { visibility: hidden; opacity: 0; }
 
 /* Short phones: keep the wheels off the price */
 @media (max-width: 759px) and (max-height: 640px) and (orientation: portrait) {
-  .scene-name { top: 35%; }
-  .scene-car { bottom: 27%; }
+  .scene { --name-top: 35%; }
 }
